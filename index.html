@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Yuvan Harshaj — Backend Web Developer and AI Engineering Intern based in Bangalore, India. Designing reliable APIs, vector systems, and scalable backend architectures.">
+  <meta name="author" content="Yuvan Harshaj">
+  <meta name="theme-color" content="#E8E4E0">
+
+  <title>Yuvan Harshaj — Backend Web Developer & AI Engineering Intern</title>
+
+  <!-- Google Fonts: Onest (Award-winning editorial typography) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <script>
+    // Immediate dark mode restoration to prevent flicker
+    try {
+      if (localStorage.getItem('yuvan-mode') === 'dark' || (!localStorage.getItem('yuvan-mode') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.dataset.mode = 'dark';
+        document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#0E0D0D');
+      }
+    } catch(e) {}
+  </script>
+</head>
+
+<body>
+
+  <!-- ================= PRELOADER ================= -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="ld__hud">
+      <div class="ld__top">
+        <span><b>Yuvan Harshaj</b> · Portfolio</span>
+        <span>Backend · AI Systems · Cloud · APIs</span>
+      </div>
+      <div class="ld__bot">
+        <p class="ld__num">
+          <small>Opening up the work</small>
+          <span id="ldCount">000</span>
+        </p>
+        <div class="ld__bar"><i id="ldBar"></i></div>
+      </div>
+    </div>
+
+    <div class="ld__stack" aria-hidden="true">
+      <div class="ld__pill" style="--k:0;--c:#1F1C1C;--t:#E8E4E0;--dir:1"><span>Yuvan Harshaj</span></div>
+      <div class="ld__pill" style="--k:1;--c:#22304a;--t:#E8E4E0;--dir:-1"><span>Backend Architecture</span></div>
+      <div class="ld__pill" style="--k:2;--c:#4a3540;--t:#E8E4E0;--dir:1"><span>AI & Vector Systems</span></div>
+      <div class="ld__pill" style="--k:3;--c:#7a8670;--t:#F3EEEC;--dir:-1"><span>Databases & Cloud</span></div>
+      <div class="ld__pill" style="--k:4;--c:#a4552c;--t:#F3EEEC;--dir:1"><span>REST & Microservices</span></div>
+      <div class="ld__pill" style="--k:5;--c:#C4B0B0;--t:#1A1818;--dir:-1"><span>Bangalore, India</span></div>
+    </div>
+  </div>
+
+  <!-- ================= VERLET PHYSICS PULL CORD ================= -->
+  <div class="cord" id="cord">
+    <canvas class="cord__cv" id="cordCanvas" aria-hidden="true"></canvas>
+    <button class="cord__hit" id="cordHit" role="switch" aria-label="Dark mode switch (pull the cord)" aria-checked="false" title="Pull cord to toggle theme"></button>
+  </div>
+
+  <!-- ================= FLOATING PILL NAVIGATION HEADER ================= -->
+  <header class="hdr" id="header">
+    <div class="shell hdr__in">
+      <nav aria-label="Primary Navigation">
+        <ul class="nav">
+          <li><button class="active" data-go="home">Home</button></li>
+          <li><button data-go="works">Doors & Skills</button></li>
+          <li><button data-go="projects">Projects Stack</button></li>
+          <li><button data-go="about">My Story</button></li>
+          <li><button data-go="skills">Technologies</button></li>
+          <li><button data-contact>Contact</button></li>
+        </ul>
+      </nav>
+
+      <div class="hdr__right">
+        <!-- Live Clock Chip -->
+        <div class="chip clock" aria-label="Bangalore local time">
+          <span class="clock__lbl">Bangalore</span>
+          <span class="clock__time" data-time>—:—</span>
+          <span class="clock__sep" aria-hidden="true">•</span>
+          <span class="clock__date" data-date>Loading date...</span>
+          <span class="clock__ds" data-dshort>Today</span>
+        </div>
+
+        <!-- Fullscreen shortcut chip -->
+        <button class="chip" id="fsToggle" title="Toggle Fullscreen (or press F)" aria-label="Fullscreen toggle">
+          <span>[F]</span>
+        </button>
+
+        <!-- Mobile Drawer Toggle -->
+        <button class="chip menu-btn" id="menuBtn" aria-label="Toggle navigation menu" aria-controls="navm" aria-haspopup="dialog">
+          <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+          <span class="word">Menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ================= HERO SECTION ================= -->
+    <section class="hero" id="home" aria-label="Introduction">
+      <div class="hero__vig" aria-hidden="true"></div>
+
+      <!-- 3D Interactive Portrait / Ability Card Trigger -->
+      <div class="hero__stage">
+        <div class="fig" id="fig" title="Click to view 3D Ability Card">
+          <div class="fig__frame">
+            <img src="assets/profile.jpg" alt="Yuvan Harshaj portrait" class="fig__img" fetchpriority="high">
+            <div class="fig__overlay" aria-hidden="true"></div>
+            <button class="fig__badge" id="holoOpen" aria-controls="holo" aria-haspopup="dialog">
+              <span>My ability card</span>
+              <svg class="fig__badge-arrow" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M5 12h14M13 6l6 6-6 6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Main Content -->
+      <div class="shell hero__content">
+        <div class="hero__left">
+          <p class="eyebrow">
+            Backend Web Developer & AI Engineering Intern
+          </p>
+
+          <h1 class="h1">
+            <span class="line">Hi, I'm Yuvan.</span>
+            <span class="line soft">I am a</span>
+            <span class="cal-line">
+              <span class="cal" id="cal">
+                <span class="cal__body">
+                  <span class="cal__word" id="calWord">backend developer</span>
+                </span>
+              </span>
+            </span>
+          </h1>
+
+          <p class="hero-bio">
+            I transform complex business logic into clean, scalable REST APIs,
+            high-dimensional vector search pipelines, and robust backend systems.
+          </p>
+
+          <div class="ctas">
+            <button class="pill pill--dark" data-contact>
+              <span>Hire me</span>
+              <span class="pill__badge">
+                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </span>
+            </button>
+
+            <button class="pill pill--outline" data-go="works">
+              <span>See my work</span>
+            </button>
+
+            <a href="assets/resume.pdf" class="pill pill--ghost" download="Yuvan_Harshaj_Resume.pdf">
+              <span>Download CV</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Bottom Status Bar -->
+      <div class="shell hero__bar">
+        <span>Available for work</span>
+        <span class="mid">Remote-first · Bangalore, India</span>
+        <span class="scroll" data-go="works">
+          Scroll to explore <i aria-hidden="true">↓</i>
+        </span>
+      </div>
+    </section>
+
+
+    <!-- ================= THE 3D DOORS WALL SECTION (#works) ================= -->
+    <section class="doors" id="works" aria-labelledby="doorsTitle">
+      <div class="doors__tex" aria-hidden="true"></div>
+
+      <div class="shell doors__wall">
+        <div class="doors__header">
+          <h2 class="sr-only" id="doorsTitle">My work, one door per skill</h2>
+          <p class="paint" aria-hidden="true">
+            Magic happens<br>behind the doors
+          </p>
+          <p class="doors__hint">Click any door to reveal selected projects</p>
+        </div>
+
+        <!-- 4 3D Interactive Doors Row -->
+        <ul class="doors__row" role="list">
+
+          <!-- Door 0: Backend Architecture -->
+          <li class="unit" style="--door:#22304a; --door-dk:#1c2840;">
+            <button class="doorway" data-door="backend" aria-label="Open Backend Architecture door">
+              <span class="casing" aria-hidden="true"></span>
+              <span class="opening" aria-hidden="true">
+                <span class="room"></span>
+                <span class="spill"></span>
+                <span class="door">
+                  <span class="door__flute"></span>
+                  <span class="plate">Backend Architecture</span>
+                  <span class="handle"><span class="handle__lever"></span><span class="handle__lock"></span></span>
+                </span>
+              </span>
+              <span class="pool" aria-hidden="true"></span>
+            </button>
+            <div class="unit__caption">
+              <p class="unit__title">Backend Systems</p>
+              <p class="unit__desc">APIs · Node.js · Express</p>
+            </div>
+          </li>
+
+          <!-- Door 1: AI & LLM Systems -->
+          <li class="unit" style="--door:#4a3540; --door-dk:#3f2d37;">
+            <button class="doorway" data-door="ai" aria-label="Open AI and LLM Systems door">
+              <span class="casing" aria-hidden="true"></span>
+              <span class="opening" aria-hidden="true">
+                <span class="room"></span>
+                <span class="spill"></span>
+                <span class="door">
+                  <span class="door__flute"></span>
+                  <span class="plate">AI & Vector Search</span>
+                  <span class="handle"><span class="handle__lever"></span><span class="handle__lock"></span></span>
+                </span>
+              </span>
+              <span class="pool" aria-hidden="true"></span>
+            </button>
+            <div class="unit__caption">
+              <p class="unit__title">AI Engineering</p>
+              <p class="unit__desc">pgvector · Embeddings · Redis</p>
+            </div>
+          </li>
+
+          <!-- Door 2: Database & Cloud -->
+          <li class="unit" style="--door:#7a8670; --door-dk:#66705d;">
+            <button class="doorway" data-door="cloud" aria-label="Open Database and Cloud Systems door">
+              <span class="casing" aria-hidden="true"></span>
+              <span class="opening" aria-hidden="true">
+                <span class="room"></span>
+                <span class="spill"></span>
+                <span class="door">
+                  <span class="door__flute"></span>
+                  <span class="plate">Databases & Cloud</span>
+                  <span class="handle"><span class="handle__lever"></span><span class="handle__lock"></span></span>
+                </span>
+              </span>
+              <span class="pool" aria-hidden="true"></span>
+            </button>
+            <div class="unit__caption">
+              <p class="unit__title">Databases & Cloud</p>
+              <p class="unit__desc">PostgreSQL · Docker · MySQL</p>
+            </div>
+          </li>
+
+          <!-- Door 3: Interactive Web & Tools -->
+          <li class="unit" style="--door:#a4552c; --door-dk:#8c4826;">
+            <button class="doorway" data-door="tools" aria-label="Open Interactive Web and Tools door">
+              <span class="casing" aria-hidden="true"></span>
+              <span class="opening" aria-hidden="true">
+                <span class="room"></span>
+                <span class="spill"></span>
+                <span class="door">
+                  <span class="door__flute"></span>
+                  <span class="plate">Interactive Tools</span>
+                  <span class="handle"><span class="handle__lever"></span><span class="handle__lock"></span></span>
+                </span>
+              </span>
+              <span class="pool" aria-hidden="true"></span>
+            </button>
+            <div class="unit__caption">
+              <p class="unit__title">Web & Vision</p>
+              <p class="unit__desc">React · Python CV · Realtime</p>
+            </div>
+          </li>
+
+        </ul>
+      </div>
+
+      <!-- Custom magnetic door badge cursor -->
+      <div class="door-cursor" id="doorCursor" aria-hidden="true">Open Door</div>
+    </section>
+
+
+    <!-- ================= PROJECTS SHOWCASE: STICKY STACKING DECK (#projects) ================= -->
+    <section class="projects-section" id="projects" aria-labelledby="projectsTitle">
+      <div class="shell">
+
+        <div class="section-head">
+          <p class="eyebrow">01 — Selected Projects</p>
+          <h2 id="projectsTitle">Things I've <span>built.</span></h2>
+
+          <!-- Category filter buttons -->
+          <div class="filter-bar" role="tablist" aria-label="Project category filter">
+            <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All Works</button>
+            <button class="filter-btn" data-filter="ai" role="tab" aria-selected="false">AI & Vector Systems</button>
+            <button class="filter-btn" data-filter="backend" role="tab" aria-selected="false">REST APIs</button>
+            <button class="filter-btn" data-filter="cloud" role="tab" aria-selected="false">Databases & Cloud</button>
+            <button class="filter-btn" data-filter="tools" role="tab" aria-selected="false">Web & Vision Tools</button>
+          </div>
+        </div>
+
+        <!-- The Stacking Deck of Project Cards -->
+        <div class="stack" id="projectStack">
+
+          <!-- Card 1: Image Relevance AI System -->
+          <article class="card" data-category="ai cloud" style="--i:0">
+            <div class="card__in">
+              <div class="card__info">
+                <div class="card__meta">
+                  <span class="no">01</span>
+                  <i></i>
+                  <span>AI Capstone · Production Pipeline</span>
+                </div>
+                <h3>Image Relevance AI System</h3>
+                <p class="sub">FlyRank AI Capstone · High-Dimensional Vector Search</p>
+                <p class="desc">
+                  An end-to-end backend AI relevance engine utilizing PostgreSQL and pgvector for semantic vector similarity queries. Backed by Redis caching for high throughput and packaged inside Docker containers for predictable deployments.
+                </p>
+                <ul class="tags">
+                  <li>PostgreSQL</li>
+                  <li>pgvector</li>
+                  <li>Redis</li>
+                  <li>Docker</li>
+                  <li>Python</li>
+                  <li>Vector Search</li>
+                </ul>
+                <div class="card__actions">
+                  <a href="https://github.com/yuvanharshaj/flyrank-capstone-imagerelevance" target="_blank" rel="noopener noreferrer" class="pill pill--dark">
+                    <span>GitHub Repo</span>
+                    <span class="pill__badge">↗</span>
+                  </a>
+                  <button class="pill pill--outline" data-contact>
+                    <span>Discuss Architecture</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Interactive Mockup Visual -->
+              <div class="card__visual" aria-hidden="true">
+                <div class="frame__bar">
+                  <div class="frame__dots"><span></span><span></span><span></span></div>
+                  <div class="frame__title">pgvector-search.py — bash</div>
+                  <div>LIVE SIMULATION</div>
+                </div>
+                <div class="frame__body">
+                  <p><span class="code-kw">SELECT</span> id, title, 1 - (embedding &lt;=&gt; <span class="code-str">'$query_vec'</span>) <span class="code-kw">AS</span> cosine_similarity</p>
+                  <p><span class="code-kw">FROM</span> image_embeddings</p>
+                  <p><span class="code-kw">ORDER BY</span> embedding &lt;=&gt; <span class="code-str">'$query_vec'</span> <span class="code-kw">LIMIT</span> <span class="code-num">5</span>;</p>
+                  <p class="code-comm"># Top match retrieved with pgvector HNSW index:</p>
+                  <div class="metric-grid">
+                    <div class="metric-box">
+                      <small>Similarity Score</small>
+                      <strong>0.9482 (Match)</strong>
+                    </div>
+                    <div class="metric-box">
+                      <small>Query Latency</small>
+                      <strong>11.4 ms</strong>
+                    </div>
+                    <div class="metric-box">
+                      <small>Cache Hit Rate</small>
+                      <strong>99.1% (Redis)</strong>
+                    </div>
+                    <div class="metric-box">
+                      <small>Vector Dimensions</small>
+                      <strong>1536 dim</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Task Management REST API -->
+          <article class="card flip" data-category="backend cloud" style="--i:1">
+            <div class="card__in">
+              <div class="card__info">
+                <div class="card__meta">
+                  <span class="no">02</span>
+                  <i></i>
+                  <span>Backend REST API · Scaled</span>
+                </div>
+                <h3>Task Management REST API</h3>
+                <p class="sub">Node.js & Express.js with OpenAPI Documentation</p>
+                <p class="desc">
+                  A modular backend architecture engineered with Node.js and Express.js. Implements layered controller-service architecture, JWT authentication, role-based authorization, rate limiting, and comprehensive OpenAPI / Swagger interactive documentation.
+                </p>
+                <ul class="tags">
+                  <li>Node.js</li>
+                  <li>Express.js</li>
+                  <li>REST APIs</li>
+                  <li>Swagger</li>
+                  <li>JWT Auth</li>
+                  <li>PostgreSQL</li>
+                </ul>
+                <div class="card__actions">
+                  <a href="https://github.com/yuvanharshaj/todo-api" target="_blank" rel="noopener noreferrer" class="pill pill--dark">
+                    <span>GitHub Repo</span>
+                    <span class="pill__badge">↗</span>
+                  </a>
+                  <button class="pill pill--outline" data-contact>
+                    <span>API Architecture</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Interactive Mockup Visual -->
+              <div class="card__visual" aria-hidden="true">
+                <div class="frame__bar">
+                  <div class="frame__dots"><span></span><span></span><span></span></div>
+                  <div class="frame__title">REST API Inspector — Swagger 3.0</div>
+                  <div>HTTP 200 OK</div>
+                </div>
+                <div class="frame__body">
+                  <p><span class="code-kw">POST</span> <span class="code-str">/api/v1/tasks/assign</span> <span class="code-num">200 OK</span></p>
+                  <p class="code-comm">// Server Response Body (application/json):</p>
+                  <p>{</p>
+                  <p>&nbsp;&nbsp;<span class="code-str">"status"</span>: <span class="code-str">"success"</span>,</p>
+                  <p>&nbsp;&nbsp;<span class="code-str">"data"</span>: {</p>
+                  <p>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-str">"taskId"</span>: <span class="code-str">"tsk_90812b"</span>,</p>
+                  <p>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-str">"assignedTo"</span>: <span class="code-str">"user_eng_lead"</span>,</p>
+                  <p>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-str">"priority"</span>: <span class="code-str">"high"</span>,</p>
+                  <p>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-str">"executionTime"</span>: <span class="code-str">"14ms"</span></p>
+                  <p>&nbsp;&nbsp;}</p>
+                  <p>}</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Realtime Price Comparison -->
+          <article class="card" data-category="tools backend" style="--i:2">
+            <div class="card__in">
+              <div class="card__info">
+                <div class="card__meta">
+                  <span class="no">03</span>
+                  <i></i>
+                  <span>Web Application · Live Data</span>
+                </div>
+                <h3>Realtime Price Comparison</h3>
+                <p class="sub">Multi-Vendor E-Commerce Analytics Engine</p>
+                <p class="desc">
+                  An analytical web tool that aggregates, standardizes, and contrasts product price points across diverse digital retail endpoints. Built with asynchronous data fetchers, DOM reconciliation, and instant currency normalization.
+                </p>
+                <ul class="tags">
+                  <li>JavaScript</li>
+                  <li>Web APIs</li>
+                  <li>Data Parsing</li>
+                  <li>DOM Manipulation</li>
+                  <li>Analytics</li>
+                </ul>
+                <div class="card__actions">
+                  <a href="https://github.com/yuvanharshaj/realtime-price-comparison" target="_blank" rel="noopener noreferrer" class="pill pill--dark">
+                    <span>GitHub Repo</span>
+                    <span class="pill__badge">↗</span>
+                  </a>
+                  <button class="pill pill--outline" data-contact>
+                    <span>View Demo Details</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Interactive Mockup Visual -->
+              <div class="card__visual" aria-hidden="true">
+                <div class="frame__bar">
+                  <div class="frame__dots"><span></span><span></span><span></span></div>
+                  <div class="frame__title">price-benchmarker.js — Analytics HUD</div>
+                  <div>UPDATED REALTIME</div>
+                </div>
+                <div class="frame__body">
+                  <p class="code-comm">// Multi-vendor comparison summary:</p>
+                  <div class="metric-grid">
+                    <div class="metric-box">
+                      <small>Merchant Alpha</small>
+                      <strong>$249.00 <span style="font-size:0.75rem;color:#EF4444;">(Standard)</span></strong>
+                    </div>
+                    <div class="metric-box">
+                      <small>Merchant Beta</small>
+                      <strong>$204.18 <span style="font-size:0.75rem;color:#22C55E;">(-18% Best)</span></strong>
+                    </div>
+                    <div class="metric-box">
+                      <small>Sync Latency</small>
+                      <strong>62 ms</strong>
+                    </div>
+                    <div class="metric-box">
+                      <small>Trend Direction</small>
+                      <strong>Falling (-$44.82)</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: Realtime Color Identifier -->
+          <article class="card flip" data-category="tools" style="--i:3">
+            <div class="card__in">
+              <div class="card__info">
+                <div class="card__meta">
+                  <span class="no">04</span>
+                  <i></i>
+                  <span>Computer Vision · Python</span>
+                </div>
+                <h3>Realtime Color Identifier</h3>
+                <p class="sub">Pixel-Level Analysis & Dominant Palette Extraction</p>
+                <p class="desc">
+                  A computer vision tool built in Python using OpenCV and NumPy to analyze real-time video or camera streams, map pixel matrices across RGB/HSV color spaces, and identify exact color taxonomy and complementary palettes.
+                </p>
+                <ul class="tags">
+                  <li>Python</li>
+                  <li>OpenCV</li>
+                  <li>NumPy</li>
+                  <li>Computer Vision</li>
+                  <li>Realtime Processing</li>
+                </ul>
+                <div class="card__actions">
+                  <a href="https://github.com/yuvanharshaj/Realtime-Color-Identifier" target="_blank" rel="noopener noreferrer" class="pill pill--dark">
+                    <span>GitHub Repo</span>
+                    <span class="pill__badge">↗</span>
+                  </a>
+                  <button class="pill pill--outline" data-contact>
+                    <span>View CV Code</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Interactive Mockup Visual -->
+              <div class="card__visual" aria-hidden="true">
+                <div class="frame__bar">
+                  <div class="frame__dots"><span></span><span></span><span></span></div>
+                  <div class="frame__title">cv2_color_detector.py — Viewfinder HUD</div>
+                  <div>FPS: 60</div>
+                </div>
+                <div class="frame__body">
+                  <p><span class="code-fn">cv2.cvtColor</span>(frame, cv2.COLOR_BGR2HSV)</p>
+                  <p class="code-comm"># Target crosshair coordinates: [X: 384, Y: 216]</p>
+                  <div class="metric-grid">
+                    <div class="metric-box">
+                      <small>Color Name</small>
+                      <strong>Warm Terracotta</strong>
+                    </div>
+                    <div class="metric-box">
+                      <small>HEX Code</small>
+                      <strong>#D4A373</strong>
+                    </div>
+                    <div class="metric-box">
+                      <small>RGB Channels</small>
+                      <strong>R:212 G:163 B:115</strong>
+                    </div>
+                    <div class="metric-box">
+                      <small>Confidence</small>
+                      <strong>99.8%</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ================= "MY STORY" SECTION (#about) ================= -->
+    <section class="story" id="about" aria-labelledby="storyTitle">
+      <div class="shell story__track">
+        <div class="story__pin">
+
+          <!-- Sticky Left Column: 3D Clock Tunnel Canvas & Rolling Year Counter -->
+          <div class="story__clock">
+            <canvas class="story__bg" id="storyCanvas" aria-hidden="true"></canvas>
+
+            <p class="eyebrow">02 — My Story</p>
+            <h2 class="story__h" id="storyTitle">Let's go back in time.</h2>
+
+            <!-- 4-digit mechanical rolling year counter -->
+            <div class="story__yr" aria-hidden="true">
+              <span class="dg"><span class="dg__c" id="dg0"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
+              <span class="dg"><span class="dg__c" id="dg1"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
+              <span class="dg"><span class="dg__c" id="dg2"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
+              <span class="dg"><span class="dg__c" id="dg3"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
+            </div>
+
+            <p class="story__when" id="storyWhen">July 2026 — Present</p>
+
+            <div class="story__meter" aria-hidden="true">
+              <span id="storyCount">01</span>
+              <span>/ 04</span>
+              <i class="story__bar"><b id="storyBar"></b></i>
+            </div>
+          </div>
+
+          <!-- Right Column: Timeline Chapters -->
+          <div class="story__list" id="storyList">
+
+            <!-- Chapter 1 -->
+            <article class="ch on" data-y="2026" data-when="July 2026 — Present" data-ch="0">
+              <p class="ch__date">July 2026 — Present</p>
+              <h3>Backend AI Engineering Intern</h3>
+              <h4>FlyRank AI</h4>
+              <p>
+                Working on backend AI engineering, API development, web scraping pipelines, asynchronous background worker jobs, and AI-oriented backend workflows with Node.js, PostgreSQL, pgvector, and Redis.
+              </p>
+              <div class="ch__tags">
+                <span>Backend</span>
+                <span>AI</span>
+                <span>Node.js</span>
+                <span>APIs</span>
+                <span>pgvector</span>
+                <span>Redis</span>
+              </div>
+            </article>
+
+            <!-- Chapter 2 -->
+            <article class="ch" data-y="2026" data-when="July 2026" data-ch="1">
+              <p class="ch__date">July 2026</p>
+              <h3>C Programming Intern</h3>
+              <h4>CodeAlpha</h4>
+              <p>
+                Completed programming assignments involving low-level C programming, algorithm optimization, memory layout management, and core software problem-solving fundamentals.
+              </p>
+              <div class="ch__tags">
+                <span>C</span>
+                <span>Memory Management</span>
+                <span>Data Structures</span>
+                <span>Algorithms</span>
+              </div>
+            </article>
+
+            <!-- Chapter 3 -->
+            <article class="ch" data-y="2024" data-when="2024 — 2026" data-ch="2">
+              <p class="ch__date">2024 — 2026</p>
+              <h3>BE Computer Science Engineering</h3>
+              <h4>Bangalore, India</h4>
+              <p>
+                Pursuing Bachelor of Engineering in Computer Science. Focused on database management systems (DBMS), distributed architecture, operating systems, networking, and applied software engineering.
+              </p>
+              <div class="ch__tags">
+                <span>DBMS</span>
+                <span>Operating Systems</span>
+                <span>Computer Networks</span>
+                <span>System Design</span>
+              </div>
+            </article>
+
+            <!-- Chapter 4 -->
+            <article class="ch" data-y="2023" data-when="2023 — 2024" data-ch="3">
+              <p class="ch__date">2023 — 2024</p>
+              <h3>Foundations & Systems Exploration</h3>
+              <h4>Open Source & Developer Tools</h4>
+              <p>
+                Mastered core development tools: Git workflows, Linux environments, Python scripting, RESTful client-server design, and open-source collaboration.
+              </p>
+              <div class="ch__tags">
+                <span>Python</span>
+                <span>Git</span>
+                <span>Linux</span>
+                <span>REST Architecture</span>
+              </div>
+            </article>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ================= SKILLS & CERTIFICATIONS SECTION (#skills) ================= -->
+    <section class="skills-cert-section" id="skills" aria-labelledby="skillsTitle">
+      <div class="shell">
+
+        <div class="section-head">
+          <p class="eyebrow">03 — Expertise & Credentials</p>
+          <h2 id="skillsTitle">Technologies & <span>Certifications.</span></h2>
+        </div>
+
+        <div class="dual-grid">
+
+          <!-- Left Column: Skills Grid -->
+          <div class="category-block">
+            <h3 class="category-title">Technical Skills</h3>
+            <div class="skills-cards">
+
+              <div class="skill-card">
+                <h4>Languages</h4>
+                <div class="skill-pill-list">
+                  <span>Python</span>
+                  <span>Java</span>
+                  <span>C</span>
+                  <span>C#</span>
+                  <span>JavaScript</span>
+                  <span>SQL</span>
+                </div>
+              </div>
+
+              <div class="skill-card">
+                <h4>Backend & APIs</h4>
+                <div class="skill-pill-list">
+                  <span>Node.js</span>
+                  <span>Express.js</span>
+                  <span>REST APIs</span>
+                  <span>Microservices</span>
+                  <span>Swagger / OpenAPI</span>
+                </div>
+              </div>
+
+              <div class="skill-card">
+                <h4>Databases & AI</h4>
+                <div class="skill-pill-list">
+                  <span>PostgreSQL</span>
+                  <span>pgvector</span>
+                  <span>Redis</span>
+                  <span>MongoDB</span>
+                  <span>MySQL</span>
+                  <span>Vector Embeddings</span>
+                </div>
+              </div>
+
+              <div class="skill-card">
+                <h4>DevOps & Tools</h4>
+                <div class="skill-pill-list">
+                  <span>Docker</span>
+                  <span>Git</span>
+                  <span>GitHub</span>
+                  <span>Linux</span>
+                  <span>React</span>
+                  <span>Postman</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Right Column: Certifications Grid -->
+          <div class="category-block">
+            <h3 class="category-title">Verified Certifications</h3>
+            <div class="cert-cards">
+
+              <div class="cert-card">
+                <div class="cert-badge" aria-hidden="true">◆</div>
+                <div class="cert-info">
+                  <h4>Anthropic Academy</h4>
+                  <p>AI Fluency, Claude 101 & Prompt Engineering</p>
+                </div>
+              </div>
+
+              <div class="cert-card">
+                <div class="cert-badge" aria-hidden="true">◆</div>
+                <div class="cert-info">
+                  <h4>FlyRank AI</h4>
+                  <p>Backend AI Engineering Training & Certifications</p>
+                </div>
+              </div>
+
+              <div class="cert-card">
+                <div class="cert-badge" aria-hidden="true">◆</div>
+                <div class="cert-info">
+                  <h4>HackerRank Frontend Developer</h4>
+                  <p>React Skill Certification</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ================= SIGNATURE FULL-WIDTH CONTACT FOOTER (.sf) ================= -->
+  <footer class="sf" id="contact" aria-labelledby="sfTitle">
+    <div class="shell sf__in">
+
+      <p class="sf__eye">
+        <i></i> Available for new opportunities
+      </p>
+
+      <h2 class="sf__h" id="sfTitle">
+        Need something built?
+        <span>Let's make it happen.</span>
+      </h2>
+
+      <p class="sf__p">
+        I'm available for backend engineering roles, AI system integrations, API design, and freelance collaborations.
+        Reach out and I will reply within a few hours.
+      </p>
+
+      <!-- Action Row -->
+      <div class="sf__cta">
+        <!-- Quick-copy Email Pill -->
+        <button class="sf__email-pill" id="copyEmailBtn" aria-label="Copy email address to clipboard">
+          <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+          <span id="copyEmailText">yuvanharshaj@gmail.com</span>
+          <span class="sf__copy-tip" id="copyTip">Copied to clipboard!</span>
+        </button>
+
+        <button class="sf__ghost" data-contact>
+          Send Inquiry Form →
+        </button>
+
+        <a href="assets/resume.pdf" class="sf__ghost" download="Yuvan_Harshaj_Resume.pdf">
+          Download CV
+        </a>
+      </div>
+
+      <!-- Navigation Columns -->
+      <div class="sf__cols">
+        <div>
+          <h3>Expertise</h3>
+          <ul>
+            <li><button data-door="backend">Backend Architecture</button></li>
+            <li><button data-door="ai">AI & Vector Search</button></li>
+            <li><button data-door="cloud">Databases & Cloud</button></li>
+            <li><button data-door="tools">Web & Vision Tools</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Navigate</h3>
+          <ul>
+            <li><button data-go="home">Home</button></li>
+            <li><button data-go="works">Doors & Skills</button></li>
+            <li><button data-go="projects">Projects Stack</button></li>
+            <li><button data-go="about">My Story</button></li>
+            <li><button data-go="skills">Certifications</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Connect</h3>
+          <ul>
+            <li><a href="https://github.com/yuvanharshaj" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+            <li><a href="https://www.linkedin.com/in/yuvanharshaj-34505a331" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
+            <li><a href="mailto:yuvanharshaj@gmail.com">Email Direct ↗</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Status</h3>
+          <ul>
+            <li class="st">Available for work</li>
+            <li class="st">Bangalore, India (IST)</li>
+            <li class="st">Replies within 5 hours</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Giant Full-Width Signature Banner -->
+      <div class="sf__word" aria-hidden="true">
+        <span>YUVAN HARSHAJ</span>
+      </div>
+
+      <!-- Footer Bottom Bar -->
+      <div class="sf__bot">
+        <span>© <span id="fYear">2026</span> Yuvan Harshaj. Designed with precision.</span>
+        <button data-go="home">Back to top ↑</button>
+      </div>
+
+    </div>
+  </footer>
+
+
+  <!-- ================= 3D HOLOGRAPHIC ABILITY CARD MODAL (#holo) ================= -->
+  <div class="holo" id="holo" role="dialog" aria-modal="true" aria-label="Yuvan Harshaj Ability Card" hidden>
+    <div class="holo__card-wrap">
+      <div class="hc" id="hc" tabindex="0" title="Tap to flip card">
+
+        <!-- Front Face -->
+        <div class="hc__face hc__front">
+          <div class="hc__front-photo">
+            <img src="assets/profile.jpg" alt="Yuvan Harshaj photo">
+            <div class="hc__foil" aria-hidden="true"></div>
+          </div>
+          <div>
+            <h3 style="color:#FAF8F5;font-size:1.25rem;font-weight:700;">Yuvan Harshaj</h3>
+            <p style="color:#A39696;font-size:0.8125rem;font-family:var(--font-mono);">Backend & AI Engineer</p>
+          </div>
+          <div class="hc__stats">
+            <div class="hc__stat-row">
+              <span>Backend Architecture</span>
+              <div class="hc__stat-bar"><i style="width:95%"></i></div>
+            </div>
+            <div class="hc__stat-row">
+              <span>AI & Vector Search</span>
+              <div class="hc__stat-bar"><i style="width:90%"></i></div>
+            </div>
+            <div class="hc__stat-row">
+              <span>Databases & Redis</span>
+              <div class="hc__stat-bar"><i style="width:92%"></i></div>
+            </div>
+            <div class="hc__stat-row">
+              <span>Scalable REST APIs</span>
+              <div class="hc__stat-bar"><i style="width:94%"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Back Face -->
+        <div class="hc__face hc__back">
+          <div>
+            <h3>Yuvan Harshaj</h3>
+            <p style="color:var(--accent);font-family:var(--font-mono);font-size:0.8125rem;margin-bottom:1rem;">Bangalore, India</p>
+            <p>
+              Computer Science Engineering student focused on building resilient backends,
+              production-grade APIs, and modern applied AI workflows.
+            </p>
+          </div>
+          <div>
+            <h4 style="color:#FAF8F5;font-size:0.875rem;margin-bottom:0.5rem;font-family:var(--font-mono);text-transform:uppercase;">Core Stack</h4>
+            <p style="font-size:0.8125rem;color:#CFC5C0;line-height:1.7;">
+              Python · Node.js · Express.js · PostgreSQL · pgvector · Redis · Docker · MySQL · React · C · Linux
+            </p>
+          </div>
+          <p class="hc__hint">Tap to flip back</p>
+        </div>
+
+      </div>
+      <p class="hc__hint">Move across the card to tilt · Tap to flip</p>
+    </div>
+
+    <button class="holo__close" id="holoClose" aria-label="Close ability card">Close [Esc]</button>
+  </div>
+
+
+  <!-- ================= CONTACT INQUIRY MODAL (#modal) ================= -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal__panel">
+      <button class="modal__close" id="modalClose" aria-label="Close dialog">✕</button>
+
+      <div class="mhead">
+        <p>Inquiry Form</p>
+        <h2 id="modalTitle">Tell me what you need built.</h2>
+      </div>
+
+      <form class="mform" id="contactForm" novalidate>
+        <div class="form-group">
+          <label for="contactName">Your Name</label>
+          <input type="text" id="contactName" name="name" placeholder="John Doe" required>
+        </div>
+
+        <div class="form-group">
+          <label for="contactEmail">Email Address</label>
+          <input type="email" id="contactEmail" name="email" placeholder="john@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="contactService">Project Focus</label>
+          <select id="contactService" name="service">
+            <option value="Backend System & APIs">Backend System & APIs</option>
+            <option value="AI / Vector Search Integration">AI / Vector Search Integration</option>
+            <option value="Database Design & Optimization">Database Design & Optimization</option>
+            <option value="Full-Stack Application">Full-Stack Application</option>
+            <option value="Other Technical Collaboration">Other Technical Collaboration</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="contactMessage">Project Details</label>
+          <textarea id="contactMessage" name="message" rows="4" placeholder="Briefly describe what you're looking to build..." required></textarea>
+        </div>
+
+        <button type="submit" class="pill pill--dark" style="width:100%;margin-top:0.5rem;">
+          <span>Send Message</span>
+        </button>
+
+        <p class="form-status" id="formStatus"></p>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ================= MOBILE DRAWER MENU (#navm) ================= -->
+  <div class="navm" id="navm" role="dialog" aria-modal="true" aria-label="Mobile Navigation Menu" hidden>
+    <div class="navm__top">
+      <span class="navm__brand">Yuvan Harshaj</span>
+      <button class="navm__close" id="navmClose">Close ✕</button>
+    </div>
+
+    <nav class="navm__nav" aria-label="Mobile Navigation">
+      <button data-go="home">Home</button>
+      <button data-go="works">Doors & Skills</button>
+      <button data-go="projects">Projects Stack</button>
+      <button data-go="about">My Story</button>
+      <button data-go="skills">Technologies</button>
+      <button data-contact>Contact</button>
+    </nav>
+
+    <div class="navm__bot">
+      <span>Bangalore, India</span>
+      <button data-contact>Hire me →</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
