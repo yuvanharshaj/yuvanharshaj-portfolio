@@ -671,6 +671,7 @@
     let enteredFromFooter = false;
     let pushedHistory = false;
     let pendingAnim = null;
+    let pendingMainAnim = null;
     let navDuringEnter = false;
     let pendingNavRoom = undefined; // undefined = none, null = outside, string = roomId
 
@@ -767,14 +768,6 @@
       return opening ? opening.getBoundingClientRect() : null;
     }
 
-    function getRectTransform(r) {
-      const vw = Math.max(1, window.innerWidth);
-      const vh = Math.max(1, window.innerHeight);
-      const sx = Math.max(0.01, r.width / vw);
-      const sy = Math.max(0.01, r.height / vh);
-      return `translate3d(${r.left}px, ${r.top}px, 0) scale(${sx}, ${sy})`;
-    }
-
     function wait(ms) {
       return new Promise(resolve => setTimeout(resolve, ms));
     }
@@ -783,6 +776,29 @@
       if (pendingAnim) {
         try { pendingAnim.cancel(); } catch (_) {}
         pendingAnim = null;
+      }
+      if (pendingMainAnim) {
+        try { pendingMainAnim.cancel(); } catch (_) {}
+        pendingMainAnim = null;
+      }
+    }
+
+    function getWalkTransform(rect) {
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = vw / 2 - cx;
+      const dy = vh / 2 - cy;
+      // Scale until the real doorway opening completely surrounds the viewport
+      const targetScale = Math.max((vw / rect.width) * 1.24, (vh / rect.height) * 1.24, 5.2);
+      return `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0px) scale(${targetScale.toFixed(3)})`;
+    }
+
+    function resetMainCamera() {
+      if (mainEl) {
+        mainEl.classList.remove('room-walking');
+        mainEl.style.transform = '';
       }
     }
 
@@ -890,7 +906,7 @@
       if (navDuringEnter) {
         cancelPortalAnim();
         if (activeUnit) activeUnit.classList.remove('entering', 'opened');
-        if (mainEl) mainEl.classList.remove('room-zooming', 'room-zoom-reset');
+        resetMainCamera();
         setChromeHidden(false);
         document.body.style.overflow = '';
         activeRoomId = null;
@@ -899,38 +915,52 @@
       }
 
       const rect = getOpeningRect(roomId);
-      if (rect && rect.width > 0 && rect.height > 0 && portal.animate) {
-        if (mainEl) {
-          setMainZoomOrigin(rect);
-          mainEl.classList.remove('room-zoom-reset');
-          mainEl.classList.add('room-zooming');
-        }
-        portal.style.opacity = '1';
-        portal.style.transform = getRectTransform(rect);
+      if (rect && rect.width > 0 && rect.height > 0 && mainEl && mainEl.animate) {
+        // Walk forward straight through the real open doorway — casing & neighbors rush past screen edges
+        setMainZoomOrigin(rect);
+        mainEl.classList.add('room-walking');
+        const endTransform = getWalkTransform(rect);
         cancelPortalAnim();
-        const anim = portal.animate(
+
+        const mainAnim = mainEl.animate(
           [
-            { transform: getRectTransform(rect), opacity: 0.94, offset: 0 },
-            { transform: 'translate3d(0px, 0px, 0px) scale(1, 1)', opacity: 1, offset: 1 }
+            { transform: 'translate3d(0px, 0px, 0px) scale(1)', offset: 0 },
+            { transform: endTransform, offset: 1 }
           ],
           {
-            duration: 760,
-            easing: 'cubic-bezier(0.32, 0.04, 0.22, 1)',
+            duration: 780,
+            easing: 'cubic-bezier(0.55, 0.04, 0.28, 1)',
             fill: 'forwards'
           }
         );
-        pendingAnim = anim;
-        try { await anim.finished; } catch (_) {}
-        portal.style.transform = 'translate3d(0px, 0px, 0px) scale(1, 1)';
+        pendingMainAnim = mainAnim;
+
+        // Softly cross-fade into the room's color only after the doorframe sweeps past your eyes
+        const veilAnim = portal.animate(
+          [
+            { opacity: 0, offset: 0 },
+            { opacity: 0, offset: 0.56 },
+            { opacity: 0.96, offset: 0.9 },
+            { opacity: 1, offset: 1 }
+          ],
+          {
+            duration: 780,
+            easing: 'ease-out',
+            fill: 'forwards'
+          }
+        );
+        pendingAnim = veilAnim;
+
+        try { await Promise.all([mainAnim.finished, veilAnim.finished]); } catch (_) {}
         portal.style.opacity = '1';
-        if (pendingAnim === anim) { anim.cancel(); pendingAnim = null; }
+        if (pendingAnim === veilAnim) { veilAnim.cancel(); pendingAnim = null; }
+        if (pendingMainAnim === mainAnim) { mainAnim.cancel(); pendingMainAnim = null; }
       }
 
       // If user navigated back/elsewhere during entry, cancel before pushing history
       if (navDuringEnter) {
         portal.style.opacity = '0';
-        portal.style.transform = '';
-        if (mainEl) mainEl.classList.remove('room-zooming', 'room-zoom-reset');
+        resetMainCamera();
         if (activeUnit) activeUnit.classList.remove('entering', 'opened');
         setChromeHidden(false);
         document.body.style.overflow = '';
@@ -942,12 +972,9 @@
       }
 
       finishOpen(roomId, !opts.fromPopstate);
-      await wait(40);
+      resetMainCamera();
+      await wait(60);
       portal.style.opacity = '0';
-      portal.style.transform = '';
-      if (mainEl) {
-        mainEl.classList.remove('room-zooming', 'room-zoom-reset');
-      }
       if (activeUnit) activeUnit.classList.remove('entering');
     }
 
@@ -985,49 +1012,60 @@
         return;
       }
 
-      // Show portal seamlessly over room, then fade room content off
-      portal.style.transform = 'translate3d(0px, 0px, 0px) scale(1, 1)';
+      // Show veil seamlessly over room, then fade room content back inside threshold
       portal.style.opacity = '1';
       roomView.classList.remove('active');
       await wait(180);
       roomView.hidden = true;
 
-      // Ensure doorway is positioned behind the portal so reverse zoom lands right on it
+      // Step backward out through the exact same open doorway
       if (activeUnit) activeUnit.classList.add('opened');
       const rect = getOpeningRect(roomId);
 
-      if (rect && rect.width > 0 && rect.height > 0 && portal.animate) {
-        if (mainEl) {
-          setMainZoomOrigin(rect);
-          mainEl.classList.add('room-zooming');
-          mainEl.offsetHeight; // commit starting scale
-          mainEl.classList.add('room-zoom-reset');
-        }
+      if (rect && rect.width > 0 && rect.height > 0 && mainEl && mainEl.animate) {
+        setMainZoomOrigin(rect);
+        mainEl.classList.add('room-walking');
+        const startTransform = getWalkTransform(rect);
         cancelPortalAnim();
-        const anim = portal.animate(
+
+        const mainAnim = mainEl.animate(
           [
-            { transform: 'translate3d(0px, 0px, 0px) scale(1, 1)', opacity: 1, offset: 0 },
-            { transform: getRectTransform(rect), opacity: 0.92, offset: 0.82 },
-            { transform: getRectTransform(rect), opacity: 0, offset: 1 }
+            { transform: startTransform, offset: 0 },
+            { transform: 'translate3d(0px, 0px, 0px) scale(1)', offset: 1 }
           ],
           {
-            duration: 660,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            duration: 720,
+            easing: 'cubic-bezier(0.22, 0.85, 0.32, 1)',
             fill: 'forwards'
           }
         );
-        pendingAnim = anim;
-        try { await anim.finished; } catch (_) {}
+        pendingMainAnim = mainAnim;
+
+        const veilAnim = portal.animate(
+          [
+            { opacity: 1, offset: 0 },
+            { opacity: 0.72, offset: 0.2 },
+            { opacity: 0, offset: 0.56 },
+            { opacity: 0, offset: 1 }
+          ],
+          {
+            duration: 720,
+            easing: 'ease-out',
+            fill: 'forwards'
+          }
+        );
+        pendingAnim = veilAnim;
+
+        try { await Promise.all([mainAnim.finished, veilAnim.finished]); } catch (_) {}
         portal.style.opacity = '0';
-        portal.style.transform = '';
-        if (pendingAnim === anim) { anim.cancel(); pendingAnim = null; }
+        if (pendingAnim === veilAnim) { veilAnim.cancel(); pendingAnim = null; }
+        if (pendingMainAnim === mainAnim) { mainAnim.cancel(); pendingMainAnim = null; }
       }
 
       portal.style.opacity = '0';
-      portal.style.transform = '';
-      if (mainEl) mainEl.classList.remove('room-zooming', 'room-zoom-reset');
+      resetMainCamera();
 
-      // Close the door leaf & handle (~320ms)
+      // Close the door leaf & handle (~280ms)
       if (activeUnit) activeUnit.classList.remove('opened', 'entering');
       await wait(280);
 

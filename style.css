@@ -640,15 +640,47 @@ img, svg, canvas { display: block; max-width: 100%; }
 .room {
   position: absolute;
   inset: 0;
+  /* True 3D corridor depth tinted with the door's room color */
   background:
-    radial-gradient(circle at 50% 62%, rgba(255, 236, 190, 0.96) 0%, rgba(255, 200, 120, 0.52) 48%, rgba(20, 15, 10, 0.95) 100%);
-  opacity: calc(0.18 + var(--o) * 0.82);
+    /* Glowing doorway back wall */
+    radial-gradient(ellipse 68% 58% at 50% 54%, rgba(255, 240, 200, 0.42) 0%, color-mix(in srgb, var(--door) 82%, #ffffff 18%) 48%, color-mix(in srgb, var(--door) 65%, #000000 35%) 100%);
+  opacity: calc(0.28 + var(--o) * 0.72);
   transition: opacity 0.35s ease;
+  overflow: hidden;
+}
+/* Perspective side walls, ceiling, floor, and recessed room panel */
+.room::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    /* Left shaded wall */
+    linear-gradient(90deg, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.14) 22%, transparent 24%),
+    /* Right shaded wall */
+    linear-gradient(270deg, rgba(0, 0, 0, 0.44) 0%, rgba(0, 0, 0, 0.12) 22%, transparent 24%),
+    /* Ceiling shadow slope */
+    linear-gradient(180deg, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0.14) 18%, transparent 22%),
+    /* Floor reflection & threshold light */
+    linear-gradient(0deg, rgba(255, 232, 180, 0.28) 0%, rgba(0, 0, 0, 0.32) 16%, transparent 26%);
+  pointer-events: none;
+}
+/* Inner far wall frame for unmistakable sense of depth */
+.room::after {
+  content: "";
+  position: absolute;
+  inset: 14% 18% 18%;
+  border-radius: 2px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 244, 212, 0.26) 0%, transparent 66%),
+    var(--door);
+  border: 1px solid rgba(255, 240, 210, 0.18);
+  box-shadow: 0 0 28px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
 }
 .spill {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(255, 244, 210, 0.55) 0%, transparent 65%);
+  background: linear-gradient(90deg, rgba(255, 244, 210, 0.38) 0%, transparent 55%);
   opacity: calc(var(--o) * 0.9);
   transition: opacity 0.35s ease;
   pointer-events: none;
@@ -660,29 +692,24 @@ img, svg, canvas { display: block; max-width: 100%; }
   background: var(--door);
   border-radius: 4px 4px 0 0;
   box-shadow: inset -3px 0 10px rgba(0, 0, 0, 0.4), inset 3px 0 6px rgba(255, 255, 255, 0.1);
-  transition: transform 0.48s var(--ease-out);
+  transition: transform 0.52s var(--ease-out);
   z-index: 3;
 }
 .doorway:hover .door,
 .doorway:focus-visible .door {
-  transform: rotateY(-22deg);
+  transform: rotateY(-24deg);
 }
 .unit.opened .door {
-  transform: rotateY(-76deg);
+  transform: rotateY(-84deg);
 }
 .unit.entering .doorway,
 .unit.opened .doorway {
   z-index: 6;
 }
-/* Subtle forward push of the wall while passing through a doorway */
-#main.room-zooming {
-  transition: transform 0.72s cubic-bezier(0.32, 0.04, 0.22, 1);
+/* Real walk-through camera transform is animated via Web Animations API on #main */
+#main.room-walking {
+  will-change: transform;
   transform-origin: var(--zoom-ox, 50%) var(--zoom-oy, 50%);
-  transform: scale(1.16);
-}
-#main.room-zooming.room-zoom-reset {
-  transition: transform 0.65s var(--ease-out);
-  transform: scale(1);
 }
 .door__flute {
   position: absolute;
@@ -1350,22 +1377,18 @@ img, svg, canvas { display: block; max-width: 100%; }
 /* ---------- Walk-in Door Portal & Room View ---------- */
 .portal {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
   z-index: 1050;
   background-color: var(--room-bg, #22304a);
   pointer-events: none;
   opacity: 0;
-  transform-origin: 0 0;
-  will-change: transform, opacity;
+  will-change: opacity;
   overflow: hidden;
 }
 .portal__glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 42%, rgba(255, 240, 200, 0.28) 0%, rgba(255, 210, 140, 0.08) 42%, transparent 72%);
+  background: radial-gradient(circle at 50% 46%, rgba(255, 240, 200, 0.24) 0%, rgba(255, 210, 140, 0.07) 40%, transparent 72%);
   pointer-events: none;
 }
 
@@ -1378,7 +1401,7 @@ img, svg, canvas { display: block; max-width: 100%; }
   overflow-y: auto;
   overscroll-behavior: contain;
   opacity: 0;
-  transition: opacity 0.26s ease;
+  transition: opacity 0.28s ease;
 }
 .room-view.active {
   opacity: 1;
@@ -1387,6 +1410,11 @@ img, svg, canvas { display: block; max-width: 100%; }
   width: min(calc(100% - 2rem), 68rem);
   margin-inline: auto;
   padding: var(--space-5) 0 var(--space-8);
+  transform: scale(0.955);
+  transition: transform 0.36s var(--ease-out);
+}
+.room-view.active .room-view__inner {
+  transform: scale(1);
 }
 @media (min-width: 768px) {
   .room-view__inner {
