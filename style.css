@@ -104,13 +104,13 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   transition: background-color 0.4s ease, color 0.4s ease;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
   min-height: 100vh;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-color: var(--background);
   color: var(--foreground);
 }
@@ -684,7 +684,7 @@ img, svg, video, canvas {
 
 .cal__body {
   position: relative;
-  display: inline-flex;
+  display: inline-grid;
   align-items: center;
   padding: 0.15em 0.5em;
   border-radius: 0.35em;
@@ -692,15 +692,25 @@ img, svg, video, canvas {
   border: 1px solid var(--line);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
   transform-style: preserve-3d;
-  transition: width 0.35s ease;
+}
+
+.cal__sizer,
+.cal__word {
+  grid-area: 1 / 1;
+  font-size: 0.9em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.cal__sizer {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .cal__word {
-  font-size: 0.9em;
-  font-weight: 700;
   color: var(--foreground);
-  letter-spacing: -0.02em;
-  white-space: nowrap;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 .hero-bio {
@@ -992,6 +1002,12 @@ html[data-mode="dark"] .casing {
   z-index: 3;
 }
 
+.doorway:hover,
+.doorway:focus-visible,
+.unit.opened .doorway {
+  --o: 1;
+}
+
 .doorway:hover .door,
 .doorway:focus-visible .door {
   transform: rotateY(24deg);
@@ -1082,7 +1098,9 @@ html[data-mode="dark"] .casing {
   transition: opacity 0.3s ease;
 }
 
-.doorway:hover ~ .pool {
+.doorway:hover .pool,
+.doorway:focus-visible .pool,
+.unit.opened .pool {
   opacity: 0.7;
 }
 
@@ -1401,7 +1419,7 @@ html[data-mode="dark"] .casing {
   position: relative;
   padding: clamp(5rem, 10vw, 8rem) 0;
   background-color: var(--background);
-  overflow: hidden;
+  overflow-x: clip;
   border-top: 1px solid var(--line);
 }
 
@@ -2007,6 +2025,7 @@ html[data-mode="dark"] .sf {
   height: 100%;
   border-radius: var(--radius-card);
   transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.8s var(--e-spring);
   cursor: pointer;
   outline: none;
