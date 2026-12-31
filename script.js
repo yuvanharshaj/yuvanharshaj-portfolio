@@ -538,10 +538,9 @@
 
     const roles = [
       { art: 'a', text: 'backend developer' },
-      { art: 'an', text: 'AI systems engineer' },
-      { art: 'a', text: 'REST API architect' },
-      { art: 'a', text: 'database optimizer' },
-      { art: 'a', text: 'microservices builder' }
+      { art: 'a', text: 'backend AI engineer' },
+      { art: 'a', text: 'REST API builder' },
+      { art: 'a', text: 'CS undergraduate' }
     ];
     let index = 0;
 
