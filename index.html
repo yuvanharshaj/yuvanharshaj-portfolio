@@ -3,859 +3,751 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Yuvan Harshaj — Backend AI Engineering Intern based in Bengaluru, India. Building REST APIs, usage billing backends, data pipelines, and applied AI workflows.">
+  <meta name="description" content="Yuvan Harshaj — Backend AI Engineering Intern based in Bengaluru, India. Building REST APIs, usage billing backends, compliant data scrapers, and applied AI workflows.">
   <meta name="author" content="Yuvan Harshaj">
-  <meta name="theme-color" content="#E8E4E0">
+  <meta name="theme-color" content="#ECE8E2">
 
   <title>Yuvan Harshaj — Backend AI Engineer</title>
 
-  <!-- Google Fonts: Onest (Award-winning editorial typography) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
-  <noscript><style>.loader{display:none!important}</style></noscript>
 
   <script>
-    // Immediate dark mode restoration to prevent flicker
     try {
-      if (localStorage.getItem('yuvan-mode') === 'dark' || (!localStorage.getItem('yuvan-mode') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      var saved = localStorage.getItem('yuvan-mode');
+      var isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (isDark) {
         document.documentElement.dataset.mode = 'dark';
-        document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#0E0D0D');
+        var tm = document.querySelector('meta[name="theme-color"]');
+        if (tm) tm.setAttribute('content', '#0F0E0D');
       }
-    } catch(e) {}
+    } catch (e) {}
   </script>
 </head>
 
 <body>
+  <a href="#main" class="skip-link">Skip to content</a>
 
-  <!-- ================= PRELOADER ================= -->
-  <div class="loader" id="loader" aria-hidden="true">
-    <div class="ld__hud">
-      <div class="ld__top">
-        <span><b>Yuvan Harshaj</b> · Portfolio</span>
-        <span>Backend · AI Systems · Cloud · APIs</span>
-      </div>
-      <div class="ld__bot">
-        <p class="ld__num">
-          <small>Opening up the work</small>
-          <span id="ldCount">000</span>
-        </p>
-        <div class="ld__bar"><i id="ldBar"></i></div>
-      </div>
-    </div>
-
-    <div class="ld__stack" aria-hidden="true">
-      <div class="ld__pill" style="--k:0;--c:#1F1C1C;--t:#E8E4E0;--dir:1"><span>Yuvan Harshaj</span></div>
-      <div class="ld__pill" style="--k:1;--c:#22304a;--t:#E8E4E0;--dir:-1"><span>Backend Architecture</span></div>
-      <div class="ld__pill" style="--k:2;--c:#4a3540;--t:#E8E4E0;--dir:1"><span>AI & Vector Systems</span></div>
-      <div class="ld__pill" style="--k:3;--c:#7a8670;--t:#F3EEEC;--dir:-1"><span>Databases & Cloud</span></div>
-      <div class="ld__pill" style="--k:4;--c:#a4552c;--t:#F3EEEC;--dir:1"><span>REST & Microservices</span></div>
-      <div class="ld__pill" style="--k:5;--c:#C4B0B0;--t:#1A1818;--dir:-1"><span>Bangalore, India</span></div>
-    </div>
-  </div>
-
-  <!-- ================= VERLET PHYSICS PULL CORD ================= -->
+  <!-- Verlet Physics Pull Cord (theme switch) -->
   <div class="cord" id="cord">
     <canvas class="cord__cv" id="cordCanvas" aria-hidden="true"></canvas>
-    <button class="cord__hit" id="cordHit" role="switch" aria-label="Dark mode switch (pull the cord)" aria-checked="false" title="Pull cord to toggle theme"></button>
+    <button
+      type="button"
+      class="cord__hit"
+      id="cordHit"
+      role="switch"
+      aria-label="Dark mode switch (pull or press Enter)"
+      aria-checked="false"
+      title="Pull cord to toggle theme"
+    ></button>
   </div>
 
-  <!-- ================= FLOATING PILL NAVIGATION HEADER ================= -->
+  <!-- Header Navigation -->
   <header class="hdr" id="header">
     <div class="shell hdr__in">
-      <nav aria-label="Primary Navigation">
-        <ul class="nav">
-          <li><button class="active" data-go="home">Home</button></li>
-          <li><button data-go="works">Doors & Skills</button></li>
-          <li><button data-go="projects">Projects Stack</button></li>
-          <li><button data-go="about">My Story</button></li>
-          <li><button data-go="skills">Technologies</button></li>
-          <li><button data-contact>Contact</button></li>
+      <a href="#home" class="brand" data-go="home">Yuvan Harshaj</a>
+
+      <nav class="hdr__nav" aria-label="Primary navigation">
+        <ul class="nav" role="list">
+          <li><button type="button" class="active" data-go="home" aria-current="location">Intro</button></li>
+          <li><button type="button" data-go="projects">Projects</button></li>
+          <li><button type="button" data-go="works">Rooms</button></li>
+          <li><button type="button" data-go="about">Experience</button></li>
+          <li><button type="button" data-go="skills">Skills</button></li>
+          <li><button type="button" data-contact>Contact</button></li>
         </ul>
       </nav>
 
       <div class="hdr__right">
-        <!-- Live Clock Chip -->
-        <div class="chip clock" aria-label="Bangalore local time">
-          <span class="clock__lbl">Bangalore</span>
+        <div class="chip clock" aria-label="Bengaluru local time">
+          <span class="clock__lbl">Bengaluru</span>
           <span class="clock__time" data-time>—:—</span>
-          <span class="clock__sep" aria-hidden="true">•</span>
-          <span class="clock__date" data-date>Loading date...</span>
-          <span class="clock__ds" data-dshort>Today</span>
+          <span class="clock__sep" aria-hidden="true">·</span>
+          <span class="clock__date" data-date>IST</span>
+          <span class="clock__ds" data-dshort>IST</span>
         </div>
 
-        <!-- Fullscreen shortcut chip -->
-        <button class="chip" id="fsToggle" title="Toggle Fullscreen (or press F)" aria-label="Fullscreen toggle">
-          <span>[F]</span>
-        </button>
-
-        <!-- Mobile Drawer Toggle -->
-        <button class="chip menu-btn" id="menuBtn" aria-label="Toggle navigation menu" aria-controls="navm" aria-haspopup="dialog">
+        <button
+          type="button"
+          class="chip menu-btn"
+          id="menuBtn"
+          aria-label="Open navigation menu"
+          aria-controls="navm"
+          aria-expanded="false"
+          aria-haspopup="dialog"
+        >
           <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24">
             <path d="M4 6h16M4 12h16M4 18h16"></path>
           </svg>
-          <span class="word">Menu</span>
+          <span>Menu</span>
         </button>
       </div>
     </div>
   </header>
 
   <main id="main">
-
-    <!-- ================= HERO SECTION ================= -->
+    <!-- ================= 1. INTRO (#home) ================= -->
     <section class="hero" id="home" aria-label="Introduction">
-      <div class="hero__vig" aria-hidden="true"></div>
-
-      <!-- 3D Interactive Portrait / Ability Card Trigger -->
-      <div class="hero__stage">
-        <div class="fig" id="fig" title="Click to view 3D Ability Card">
-          <div class="fig__frame">
-            <img src="assets/profile.jpg" alt="Yuvan Harshaj portrait" class="fig__img" fetchpriority="high">
-            <div class="fig__overlay" aria-hidden="true"></div>
-            <button class="fig__badge" id="holoOpen" aria-controls="holo" aria-haspopup="dialog">
-              <span>My ability card</span>
-              <svg class="fig__badge-arrow" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                <path d="M5 12h14M13 6l6 6-6 6"></path>
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hero Main Content -->
-      <div class="shell hero__content">
-        <div class="hero__left">
-          <p class="eyebrow">
-            Backend AI Engineering Intern · FlyRank AI
-          </p>
+      <div class="shell hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow">Backend AI Engineering Intern · FlyRank AI</p>
 
           <h1 class="h1">
-            <span class="line">Hi, I'm Yuvan.</span>
-            <span class="line soft">I am <span id="calArt">a</span></span>
-            <span class="cal-line">
+            <span class="h1__line">Hi, I'm Yuvan.</span>
+            <span class="h1__line h1__soft">
+              I am <span id="calArt">a</span>
               <span class="cal" id="cal">
-                <span class="cal__body">
-                  <span class="cal__sizer" aria-hidden="true">backend AI engineer</span>
-                  <span class="cal__word" id="calWord">backend developer</span>
-                </span>
+                <span class="cal__sizer" aria-hidden="true">backend AI engineer</span>
+                <span class="cal__word" id="calWord">backend developer</span>
               </span>
             </span>
           </h1>
 
-          <p class="hero-bio">
-            Computer Science and Engineering undergraduate building REST APIs,
-            PostgreSQL-backed services, compliant data scrapers, and applied AI workflows.
+          <p class="hero__bio">
+            Computer Science &amp; Engineering undergraduate in Bengaluru building
+            REST APIs, usage-billing backends, compliant web scrapers, and applied AI workflows.
           </p>
 
           <div class="ctas">
-            <button class="pill pill--dark" data-contact>
-              <span>Hire me</span>
-              <span class="pill__badge">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M5 12h14M13 6l6 6-6 6"></path>
-                </svg>
-              </span>
+            <a href="#projects" class="btn btn--primary" data-go="projects">
+              <span>View Projects</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+            <button type="button" class="btn btn--outline" data-contact>
+              <span>Contact Me</span>
             </button>
-
-            <button class="pill pill--outline" data-go="works">
-              <span>See my work</span>
-            </button>
-
-            <a href="assets/resume.pdf" class="pill pill--ghost" download="Yuvan_Harshaj_Resume.pdf">
-              <span>Download CV</span>
+            <a href="assets/resume.pdf" class="btn btn--ghost" download="Yuvan_Harshaj_Resume.pdf">
+              <span>Download Resume</span>
             </a>
           </div>
-        </div>
-      </div>
 
-      <!-- Hero Bottom Status Bar -->
-      <div class="shell hero__bar">
-        <span>Available for work</span>
-        <span class="mid">Remote-first · Bangalore, India</span>
-        <span class="scroll" data-go="works">
-          Scroll to explore <i aria-hidden="true">↓</i>
-        </span>
-      </div>
-    </section>
-
-
-    <!-- ================= THE 3D DOORS WALL SECTION (#works) ================= -->
-    <section class="doors" id="works" aria-labelledby="doorsTitle">
-      <div class="doors__tex" aria-hidden="true"></div>
-
-      <div class="shell doors__wall">
-        <div class="doors__header">
-          <h2 class="sr-only" id="doorsTitle">My work, one door per skill</h2>
-          <p class="paint" aria-hidden="true">
-            Magic happens<br>behind the doors
+          <p class="hero__spot">
+            Featured:
+            <a href="https://github.com/yuvanharshaj/flyrank-capstone-metering-billing" target="_blank" rel="noopener noreferrer">
+              Usage Metering &amp; Billing Engine ↗
+            </a>
           </p>
-          <p class="doors__hint">Click any door to reveal selected projects</p>
         </div>
 
-        <!-- 4 3D Interactive Doors Row -->
-        <ul class="doors__row" role="list">
-
-          <!-- Door 0: Backend Architecture -->
-          <li class="unit" style="--door:#22304a; --door-dk:#1c2840;">
-            <button class="doorway" data-door="backend" aria-label="Open Backend Architecture door">
-              <span class="casing" aria-hidden="true"></span>
-              <span class="opening" aria-hidden="true">
-                <span class="room"></span>
-                <span class="spill"></span>
-                <span class="door">
-                  <span class="door__flute"></span>
-                  <span class="plate">Backend Architecture</span>
-                  <span class="handle"><span class="handle__lever"></span><span class="handle__lock"></span></span>
-                </span>
-              </span>
-              <span class="pool" aria-hidden="true"></span>
-            </button>
-            <div class="unit__caption">
-              <p class="unit__title">Backend Systems</p>
-              <p class="unit__desc">APIs · Node.js · Express</p>
-            </div>
-          </li>
-
-          <!-- Door 1: AI & LLM Systems -->
-          <li class="unit" style="--door:#4a3540; --door-dk:#3f2d37;">
-            <button class="doorway" data-door="ai" aria-label="Open AI and LLM Systems door">
-              <span class="casing" aria-hidden="true"></span>
-              <span class="opening" aria-hidden="true">
-                <span class="room"></span>
-                <span class="spill"></span>
-                <span class="door">
-                  <span class="door__flute"></span>
-                  <span class="plate">AI & Vector Search</span>
-                  <span class="handle"><span class="handle__lever"></span><span class="handle__lock"></span></span>
-                </span>
-              </span>
-              <span class="pool" aria-hidden="true"></span>
-            </button>
-            <div class="unit__caption">
-              <p class="unit__title">AI Engineering</p>
-              <p class="unit__desc">pgvector · Embeddings · Redis</p>
-            </div>
-          </li>
-
-          <!-- Door 2: Database & Cloud -->
-          <li class="unit" style="--door:#7a8670; --door-dk:#66705d;">
-            <button class="doorway" data-door="cloud" aria-label="Open Database and Cloud Systems door">
-              <span class="casing" aria-hidden="true"></span>
-              <span class="opening" aria-hidden="true">
-                <span class="room"></span>
-                <span class="spill"></span>
-                <span class="door">
-                  <span class="door__flute"></span>
-                  <span class="plate">Databases & Cloud</span>
-                  <span class="handle"><span class="handle__lever"></span><span class="handle__lock"></span></span>
-                </span>
-              </span>
-              <span class="pool" aria-hidden="true"></span>
-            </button>
-            <div class="unit__caption">
-              <p class="unit__title">Databases & Cloud</p>
-              <p class="unit__desc">PostgreSQL · Docker · MySQL</p>
-            </div>
-          </li>
-
-          <!-- Door 3: Interactive Web & Tools -->
-          <li class="unit" style="--door:#a4552c; --door-dk:#8c4826;">
-            <button class="doorway" data-door="tools" aria-label="Open Interactive Web and Tools door">
-              <span class="casing" aria-hidden="true"></span>
-              <span class="opening" aria-hidden="true">
-                <span class="room"></span>
-                <span class="spill"></span>
-                <span class="door">
-                  <span class="door__flute"></span>
-                  <span class="plate">Interactive Tools</span>
-                  <span class="handle"><span class="handle__lever"></span><span class="handle__lock"></span></span>
-                </span>
-              </span>
-              <span class="pool" aria-hidden="true"></span>
-            </button>
-            <div class="unit__caption">
-              <p class="unit__title">Web & Vision</p>
-              <p class="unit__desc">React · Python CV · Realtime</p>
-            </div>
-          </li>
-
-        </ul>
+        <div class="hero__media">
+          <button
+            type="button"
+            class="portrait"
+            id="holoOpen"
+            aria-controls="holo"
+            aria-haspopup="dialog"
+            aria-label="Open Yuvan Harshaj profile card"
+          >
+            <img
+              src="assets/profile.jpg"
+              alt="Portrait of Yuvan Harshaj"
+              width="318"
+              height="288"
+              fetchpriority="high"
+            >
+            <span class="portrait__bar">
+              <span>Profile Card</span>
+              <span aria-hidden="true">→</span>
+            </span>
+          </button>
+        </div>
       </div>
-
-      <!-- Custom magnetic door badge cursor -->
-      <div class="door-cursor" id="doorCursor" aria-hidden="true">Open Door</div>
     </section>
 
-
-    <!-- ================= PROJECTS SHOWCASE: STICKY STACKING DECK (#projects) ================= -->
-    <section class="projects-section" id="projects" aria-labelledby="projectsTitle">
+    <!-- ================= 2. PROJECTS (#projects) ================= -->
+    <section class="section" id="projects" aria-labelledby="projectsTitle">
       <div class="shell">
+        <div class="section__head">
+          <p class="eyebrow">01 · Selected Work</p>
+          <h2 class="section__title" id="projectsTitle">Projects</h2>
+          <p class="section__lead">
+            Verified against my resume and public GitHub repositories. Problem, what I built, stack, and source link.
+          </p>
 
-        <div class="section-head">
-          <p class="eyebrow">01 — Selected Projects</p>
-          <h2 id="projectsTitle">Things I've <span>built.</span></h2>
-
-          <!-- Category filter buttons -->
-          <div class="filter-bar" role="tablist" aria-label="Project category filter">
-            <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All Works</button>
-            <button class="filter-btn" data-filter="ai" role="tab" aria-selected="false">AI & Vector Systems</button>
-            <button class="filter-btn" data-filter="backend" role="tab" aria-selected="false">REST APIs</button>
-            <button class="filter-btn" data-filter="cloud" role="tab" aria-selected="false">Databases & Cloud</button>
-            <button class="filter-btn" data-filter="tools" role="tab" aria-selected="false">Web & Vision Tools</button>
+          <div class="filter-bar" role="group" aria-label="Filter projects by area">
+            <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-btn" data-filter="backend" aria-pressed="false">Backend</button>
+            <button type="button" class="filter-btn" data-filter="ai" aria-pressed="false">AI &amp; Data</button>
+            <button type="button" class="filter-btn" data-filter="cloud" aria-pressed="false">Databases</button>
+            <button type="button" class="filter-btn" data-filter="tools" aria-pressed="false">Web &amp; Vision</button>
           </div>
         </div>
 
-        <!-- The Stacking Deck of Project Cards -->
-        <div class="stack" id="projectStack">
-
-          <!-- Card 1: Usage Metering & Billing Engine -->
-          <article class="card" data-category="backend cloud" style="--i:0">
-            <div class="card__in">
-              <div class="card__info">
-                <div class="card__meta">
-                  <span class="no">01</span>
-                  <i></i>
-                  <span>FlyRank Backend Capstone · Billing API</span>
+        <div class="proj-list" id="projectList">
+          <article class="proj" data-category="backend cloud">
+            <div class="proj__main">
+              <h3 class="proj__title">Usage Metering &amp; Billing Engine</h3>
+              <p class="proj__role">FlyRank Backend Capstone · Schema review identified 4 critical issues &amp; produced a fix roadmap</p>
+              <dl class="proj__dl">
+                <div>
+                  <dt>Problem</dt>
+                  <dd>Multi-tenant SaaS backends need to record billable usage, enforce plan quotas, compute costs, and sync Stripe subscription states.</dd>
                 </div>
-                <h3>Usage Metering &amp; Billing Engine</h3>
-                <p class="sub">Schema review identified 4 critical issues &amp; produced a fix roadmap</p>
-                <p class="desc">
-                  <strong>Problem:</strong> Multi-tenant SaaS backends need to track billable usage, enforce subscription quotas, calculate costs, and sync Stripe subscription states.<br>
-                  <strong>What I built:</strong> Designed and built the billing API using Node.js, Express, Prisma, PostgreSQL, and Stripe test mode. Ran a pre-deployment schema review that identified 4 critical issues — missing idempotency keys, unverified Stripe webhook signatures, Float-based money storage, and incorrect webhook event-type handling — and produced a staged fix roadmap with README documentation.
-                </p>
-                <ul class="tags">
-                  <li>Node.js</li>
-                  <li>Express</li>
-                  <li>Prisma</li>
-                  <li>PostgreSQL</li>
-                  <li>Stripe</li>
-                  <li>Zod</li>
-                </ul>
-                <div class="card__actions">
-                  <a href="https://github.com/yuvanharshaj/flyrank-capstone-metering-billing" target="_blank" rel="noopener noreferrer" class="pill pill--dark">
-                    <span>GitHub Repo</span>
-                    <span class="pill__badge">↗</span>
-                  </a>
+                <div>
+                  <dt>What I built</dt>
+                  <dd>Designed and built the billing API with Node.js, Express, Prisma, PostgreSQL, and Stripe test mode. Ran a schema review before deployment that identified 4 critical issues — missing idempotency keys, unverified Stripe webhook signatures, Float-based money storage, and incorrect webhook event-type handling — and produced a staged fix roadmap with README documentation.</dd>
                 </div>
-              </div>
+              </dl>
+              <ul class="tags" role="list">
+                <li>Node.js</li>
+                <li>Express</li>
+                <li>Prisma</li>
+                <li>PostgreSQL</li>
+                <li>Stripe</li>
+                <li>Zod</li>
+              </ul>
+            </div>
+            <div class="proj__side">
+              <a href="https://github.com/yuvanharshaj/flyrank-capstone-metering-billing" target="_blank" rel="noopener noreferrer" class="btn btn--outline">
+                GitHub Repo <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </article>
 
-          <!-- Card 2: Compliant Web Scraper -->
-          <article class="card flip" data-category="ai" style="--i:1">
-            <div class="card__in">
-              <div class="card__info">
-                <div class="card__meta">
-                  <span class="no">02</span>
-                  <i></i>
-                  <span>FlyRank Week 5 · RAG Data Pipeline</span>
+          <article class="proj" data-category="ai">
+            <div class="proj__main">
+              <h3 class="proj__title">Compliant Web Scraper</h3>
+              <p class="proj__role">FlyRank Week 5 · Processes up to 50 pages per run into structured JSON</p>
+              <dl class="proj__dl">
+                <div>
+                  <dt>Problem</dt>
+                  <dd>RAG pipelines need clean, structured catalogue data collected responsibly while respecting site rules.</dd>
                 </div>
-                <h3>Compliant Web Scraper</h3>
-                <p class="sub">Processes up to 50 pages per run into structured JSON</p>
-                <p class="desc">
-                  <strong>Problem:</strong> Downstream RAG pipelines need clean, structured catalogue data collected responsibly without violating site rules.<br>
-                  <strong>What I built:</strong> Built a modular Node.js scraper for books.toscrape.com that checks robots.txt before fetching, enforces configurable request delays, retries failed requests, follows pagination, and logs raw HTML separately from cleaned JSON consumed by a Week 6 RAG pipeline.
-                </p>
-                <ul class="tags">
-                  <li>Node.js</li>
-                  <li>Axios</li>
-                  <li>Cheerio</li>
-                  <li>robots-parser</li>
-                  <li>dotenv</li>
-                  <li>Winston</li>
-                </ul>
-                <div class="card__actions">
-                  <a href="https://github.com/yuvanharshaj/FlyRank-Week5-Polite-Scraper" target="_blank" rel="noopener noreferrer" class="pill pill--dark">
-                    <span>GitHub Repo</span>
-                    <span class="pill__badge">↗</span>
-                  </a>
+                <div>
+                  <dt>What I built</dt>
+                  <dd>Built a modular Node.js scraper for books.toscrape.com that verifies robots.txt before fetching, enforces configurable request delays, retries failed requests, follows pagination, and separates raw HTML from cleaned JSON consumed by a Week 6 RAG pipeline.</dd>
                 </div>
-              </div>
+              </dl>
+              <ul class="tags" role="list">
+                <li>Node.js</li>
+                <li>Axios</li>
+                <li>Cheerio</li>
+                <li>robots-parser</li>
+                <li>dotenv</li>
+                <li>Winston</li>
+              </ul>
+            </div>
+            <div class="proj__side">
+              <a href="https://github.com/yuvanharshaj/FlyRank-Week5-Polite-Scraper" target="_blank" rel="noopener noreferrer" class="btn btn--outline">
+                GitHub Repo <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </article>
 
-          <!-- Card 3: Task Management REST API -->
-          <article class="card" data-category="backend" style="--i:2">
-            <div class="card__in">
-              <div class="card__info">
-                <div class="card__meta">
-                  <span class="no">03</span>
-                  <i></i>
-                  <span>Backend REST API</span>
+          <article class="proj" data-category="backend">
+            <div class="proj__main">
+              <h3 class="proj__title">Task Management REST API</h3>
+              <p class="proj__role">Backend REST API · JWT-protected CRUD with interactive Swagger docs</p>
+              <dl class="proj__dl">
+                <div>
+                  <dt>Problem</dt>
+                  <dd>Task management apps need authenticated user-scoped CRUD endpoints and clear API documentation.</dd>
                 </div>
-                <h3>Task Management REST API</h3>
-                <p class="sub">JWT-protected CRUD API with interactive Swagger docs</p>
-                <p class="desc">
-                  <strong>Problem:</strong> Task workflows need authenticated user-scoped CRUD endpoints and clear documentation for API consumers.<br>
-                  <strong>What I built:</strong> Built a RESTful API using Node.js, Express, PostgreSQL (Docker), and Supabase Auth with sign-up/login, JWT Bearer authorization, protected CRUD operations, and Swagger UI documentation.
-                </p>
-                <ul class="tags">
-                  <li>Node.js</li>
-                  <li>Express</li>
-                  <li>PostgreSQL</li>
-                  <li>Supabase Auth</li>
-                  <li>Swagger UI</li>
-                  <li>Docker</li>
-                </ul>
-                <div class="card__actions">
-                  <a href="https://github.com/yuvanharshaj/todo-api" target="_blank" rel="noopener noreferrer" class="pill pill--dark">
-                    <span>GitHub Repo</span>
-                    <span class="pill__badge">↗</span>
-                  </a>
+                <div>
+                  <dt>What I built</dt>
+                  <dd>Built a REST API using Node.js, Express, PostgreSQL (Docker), and Supabase Auth with sign-up/login, JWT Bearer authorization, protected CRUD routes, and Swagger UI documentation.</dd>
                 </div>
-              </div>
+              </dl>
+              <ul class="tags" role="list">
+                <li>Node.js</li>
+                <li>Express</li>
+                <li>PostgreSQL</li>
+                <li>Supabase Auth</li>
+                <li>Swagger UI</li>
+                <li>Docker</li>
+              </ul>
+            </div>
+            <div class="proj__side">
+              <a href="https://github.com/yuvanharshaj/todo-api" target="_blank" rel="noopener noreferrer" class="btn btn--outline">
+                GitHub Repo <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </article>
 
-          <!-- Card 4: Image Relevance AI System -->
-          <article class="card flip" data-category="ai" style="--i:3">
-            <div class="card__in">
-              <div class="card__info">
-                <div class="card__meta">
-                  <span class="no">04</span>
-                  <i></i>
-                  <span>FlyRank Capstone · Vision &amp; Matching</span>
+          <article class="proj" data-category="ai">
+            <div class="proj__main">
+              <h3 class="proj__title">Image Relevance AI System</h3>
+              <p class="proj__role">FlyRank Capstone · Semantic matching with confidence-based mismatch guard</p>
+              <dl class="proj__dl">
+                <div>
+                  <dt>Problem</dt>
+                  <dd>Pairing images to blog posts by filename causes mismatched visuals.</dd>
                 </div>
-                <h3>Image Relevance AI System</h3>
-                <p class="sub">Semantic image matching with confidence-based mismatch guard</p>
-                <p class="desc">
-                  <strong>Problem:</strong> Matching images to blog posts by filename alone causes irrelevant pairings.<br>
-                  <strong>What I built:</strong> Built a JavaScript backend using Ollama's llava vision model with Zod schema validation, nomic-embed-text embeddings stored in PostgreSQL via pgvector, Bull queue background jobs (Redis), a mismatch guard, and a review API for approving or rejecting pairings.
-                </p>
-                <ul class="tags">
-                  <li>JavaScript</li>
-                  <li>Express</li>
-                  <li>PostgreSQL</li>
-                  <li>pgvector</li>
-                  <li>Bull / Redis</li>
-                  <li>Ollama</li>
-                  <li>Zod</li>
-                  <li>Docker</li>
-                </ul>
-                <div class="card__actions">
-                  <a href="https://github.com/yuvanharshaj/flyrank-capstone-imagerelevance" target="_blank" rel="noopener noreferrer" class="pill pill--dark">
-                    <span>GitHub Repo</span>
-                    <span class="pill__badge">↗</span>
-                  </a>
+                <div>
+                  <dt>What I built</dt>
+                  <dd>Built a JavaScript backend using Ollama's llava vision model with Zod schema validation, nomic-embed-text embeddings in PostgreSQL via pgvector, Bull queue jobs (Redis), a mismatch guard, and a review API to approve or reject pairings.</dd>
                 </div>
-              </div>
+              </dl>
+              <ul class="tags" role="list">
+                <li>JavaScript</li>
+                <li>Express</li>
+                <li>PostgreSQL</li>
+                <li>pgvector</li>
+                <li>Bull / Redis</li>
+                <li>Ollama</li>
+                <li>Zod</li>
+                <li>Docker</li>
+              </ul>
+            </div>
+            <div class="proj__side">
+              <a href="https://github.com/yuvanharshaj/flyrank-capstone-imagerelevance" target="_blank" rel="noopener noreferrer" class="btn btn--outline">
+                GitHub Repo <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </article>
 
-          <!-- Card 5: Smart Travel Recommendation System -->
-          <article class="card" data-category="ai" style="--i:4">
-            <div class="card__in">
-              <div class="card__info">
-                <div class="card__meta">
-                  <span class="no">05</span>
-                  <i></i>
-                  <span>Academic Team Project · Explainable AI</span>
+          <article class="proj" data-category="ai">
+            <div class="proj__main">
+              <h3 class="proj__title">Smart Travel Recommendation System</h3>
+              <p class="proj__role">Academic Team Project · Demonstrated live in an academic viva</p>
+              <dl class="proj__dl">
+                <div>
+                  <dt>Problem</dt>
+                  <dd>Travel recommendation tools often hide why an option was chosen.</dd>
                 </div>
-                <h3>Smart Travel Recommendation System</h3>
-                <p class="sub">Demonstrated live in an academic viva</p>
-                <p class="desc">
-                  <strong>Problem:</strong> Travel suggestions often act as opaque black boxes that are hard to justify.<br>
-                  <strong>What I built:</strong> Built an explainable-AI recommendation engine in Flask and Python using dictionary-based dynamic programming, demonstrated live in an academic viva.
-                </p>
-                <ul class="tags">
-                  <li>Python</li>
-                  <li>Flask</li>
-                  <li>Dynamic Programming</li>
-                </ul>
-              </div>
+                <div>
+                  <dt>What I built</dt>
+                  <dd>Built an explainable-AI engine in Flask and Python using dictionary-based dynamic programming, demonstrated live in an academic viva.</dd>
+                </div>
+              </dl>
+              <ul class="tags" role="list">
+                <li>Python</li>
+                <li>Flask</li>
+                <li>Dynamic Programming</li>
+              </ul>
             </div>
           </article>
 
-          <!-- Card 6: Student Database Management System -->
-          <article class="card flip" data-category="cloud" style="--i:5">
-            <div class="card__in">
-              <div class="card__info">
-                <div class="card__meta">
-                  <span class="no">06</span>
-                  <i></i>
-                  <span>Academic Team Project · Full Stack</span>
+          <article class="proj" data-category="cloud">
+            <div class="proj__main">
+              <h3 class="proj__title">Student Database Management System</h3>
+              <p class="proj__role">Academic Team Project · Collaborative MERN stack application</p>
+              <dl class="proj__dl">
+                <div>
+                  <dt>Problem</dt>
+                  <dd>Tracking student records manually across disconnected files is error-prone.</dd>
                 </div>
-                <h3>Student Database Management System</h3>
-                <p class="sub">Collaborative MERN stack application for student records</p>
-                <p class="desc">
-                  <strong>Problem:</strong> Managing student records manually across spreadsheets is error-prone.<br>
-                  <strong>What I built:</strong> Built a full-stack MERN application collaboratively with classmates to store and manage student records.
-                </p>
-                <ul class="tags">
-                  <li>MongoDB</li>
-                  <li>Express</li>
-                  <li>React</li>
-                  <li>Node.js</li>
-                </ul>
-              </div>
+                <div>
+                  <dt>What I built</dt>
+                  <dd>Built a full-stack MERN application collaboratively with classmates to store and manage student records.</dd>
+                </div>
+              </dl>
+              <ul class="tags" role="list">
+                <li>MongoDB</li>
+                <li>Express</li>
+                <li>React</li>
+                <li>Node.js</li>
+              </ul>
             </div>
           </article>
 
-          <!-- Card 7: Realtime Price Comparison -->
-          <article class="card" data-category="tools" style="--i:6">
-            <div class="card__in">
-              <div class="card__info">
-                <div class="card__meta">
-                  <span class="no">07</span>
-                  <i></i>
-                  <span>Desktop App · Python</span>
+          <article class="proj" data-category="tools">
+            <div class="proj__main">
+              <h3 class="proj__title">Realtime Price Comparison</h3>
+              <p class="proj__role">Python Desktop App · Live comparison between Amazon and Flipkart</p>
+              <dl class="proj__dl">
+                <div>
+                  <dt>Problem</dt>
+                  <dd>Checking product prices separately on multiple retail sites takes manual effort.</dd>
                 </div>
-                <h3>Realtime Price Comparison</h3>
-                <p class="sub">Compares live product prices between Amazon and Flipkart</p>
-                <p class="desc">
-                  <strong>Problem:</strong> Checking product prices manually across retail sites takes repeated searches.<br>
-                  <strong>What I built:</strong> Built a Python desktop tool using headless Selenium and a dark-themed Tkinter interface to fetch live prices from Amazon and Flipkart, highlight the best deal, and export results to CSV.
-                </p>
-                <ul class="tags">
-                  <li>Python</li>
-                  <li>Selenium</li>
-                  <li>Tkinter</li>
-                  <li>CSV</li>
-                </ul>
-                <div class="card__actions">
-                  <a href="https://github.com/yuvanharshaj/realtime-price-comparison" target="_blank" rel="noopener noreferrer" class="pill pill--dark">
-                    <span>GitHub Repo</span>
-                    <span class="pill__badge">↗</span>
-                  </a>
+                <div>
+                  <dt>What I built</dt>
+                  <dd>Built a Python desktop app using headless Selenium and a dark-themed Tkinter UI to fetch live prices from Amazon and Flipkart, highlight the best deal, and export results to CSV.</dd>
                 </div>
-              </div>
+              </dl>
+              <ul class="tags" role="list">
+                <li>Python</li>
+                <li>Selenium</li>
+                <li>Tkinter</li>
+                <li>CSV</li>
+              </ul>
+            </div>
+            <div class="proj__side">
+              <a href="https://github.com/yuvanharshaj/realtime-price-comparison" target="_blank" rel="noopener noreferrer" class="btn btn--outline">
+                GitHub Repo <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </article>
 
-          <!-- Card 8: Realtime Color Identifier -->
-          <article class="card flip" data-category="tools" style="--i:7">
-            <div class="card__in">
-              <div class="card__info">
-                <div class="card__meta">
-                  <span class="no">08</span>
-                  <i></i>
-                  <span>Computer Vision · Python</span>
+          <article class="proj" data-category="tools">
+            <div class="proj__main">
+              <h3 class="proj__title">Realtime Color Identifier</h3>
+              <p class="proj__role">Computer Vision · Webcam LAB color space &amp; ΔE2000 matching</p>
+              <dl class="proj__dl">
+                <div>
+                  <dt>Problem</dt>
+                  <dd>Raw RGB matching often disagrees with human color perception.</dd>
                 </div>
-                <h3>Realtime Color Identifier</h3>
-                <p class="sub">Webcam color detection using LAB space &amp; ΔE2000 matching</p>
-                <p class="desc">
-                  <strong>Problem:</strong> Raw RGB matching often mislabels colors compared to human perception.<br>
-                  <strong>What I built:</strong> Built an OpenCV webcam tool in Python that samples a live region, converts colors into LAB space, and matches against a 138-color dataset using the ΔE2000 (CIEDE2000) formula with RGB preview output.
-                </p>
-                <ul class="tags">
-                  <li>Python</li>
-                  <li>OpenCV</li>
-                  <li>LAB Color Space</li>
-                  <li>ΔE2000</li>
-                </ul>
-                <div class="card__actions">
-                  <a href="https://github.com/yuvanharshaj/Realtime-Color-Identifier" target="_blank" rel="noopener noreferrer" class="pill pill--dark">
-                    <span>GitHub Repo</span>
-                    <span class="pill__badge">↗</span>
-                  </a>
+                <div>
+                  <dt>What I built</dt>
+                  <dd>Built an OpenCV webcam tool in Python that samples a live region, matches in LAB space with the ΔE2000 (CIEDE2000) formula against a 138-color dataset, and displays the closest name and RGB values.</dd>
                 </div>
-              </div>
+              </dl>
+              <ul class="tags" role="list">
+                <li>Python</li>
+                <li>OpenCV</li>
+                <li>LAB Color Space</li>
+                <li>ΔE2000</li>
+              </ul>
+            </div>
+            <div class="proj__side">
+              <a href="https://github.com/yuvanharshaj/Realtime-Color-Identifier" target="_blank" rel="noopener noreferrer" class="btn btn--outline">
+                GitHub Repo <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </article>
-
         </div>
       </div>
     </section>
 
+    <!-- ================= 3. DOORS (#works) ================= -->
+    <section class="doors" id="works" aria-labelledby="doorsTitle">
+      <div class="shell doors__wrap">
+        <div class="section__head section__head--center">
+          <p class="eyebrow">02 · Explore by Room</p>
+          <h2 class="section__title" id="doorsTitle">Step behind a door</h2>
+          <p class="section__lead">
+            Choose a discipline to filter its projects.
+          </p>
+        </div>
 
-    <!-- ================= "MY STORY" SECTION (#about) ================= -->
+        <ul class="doors__row" role="list">
+          <li class="unit" style="--door:#22304a;">
+            <button type="button" class="doorway" data-door="backend" aria-label="Enter Backend room">
+              <span class="casing" aria-hidden="true"></span>
+              <span class="opening" aria-hidden="true">
+                <span class="room"></span>
+                <span class="spill"></span>
+                <span class="door">
+                  <span class="door__flute"></span>
+                  <span class="plate">Backend</span>
+                  <span class="handle">
+                    <span class="handle__lever"></span>
+                    <span class="handle__lock"></span>
+                  </span>
+                </span>
+              </span>
+              <span class="pool" aria-hidden="true"></span>
+            </button>
+            <div class="unit__caption">
+              <p class="unit__title">Backend</p>
+              <p class="unit__desc">Billing Engine · Task API</p>
+            </div>
+          </li>
+
+          <li class="unit" style="--door:#4a3540;">
+            <button type="button" class="doorway" data-door="ai" aria-label="Enter AI room">
+              <span class="casing" aria-hidden="true"></span>
+              <span class="opening" aria-hidden="true">
+                <span class="room"></span>
+                <span class="spill"></span>
+                <span class="door">
+                  <span class="door__flute"></span>
+                  <span class="plate">AI</span>
+                  <span class="handle">
+                    <span class="handle__lever"></span>
+                    <span class="handle__lock"></span>
+                  </span>
+                </span>
+              </span>
+              <span class="pool" aria-hidden="true"></span>
+            </button>
+            <div class="unit__caption">
+              <p class="unit__title">AI</p>
+              <p class="unit__desc">Scraper · Travel · Image AI</p>
+            </div>
+          </li>
+
+          <li class="unit" style="--door:#46513e;">
+            <button type="button" class="doorway" data-door="cloud" aria-label="Enter Databases room">
+              <span class="casing" aria-hidden="true"></span>
+              <span class="opening" aria-hidden="true">
+                <span class="room"></span>
+                <span class="spill"></span>
+                <span class="door">
+                  <span class="door__flute"></span>
+                  <span class="plate">Databases</span>
+                  <span class="handle">
+                    <span class="handle__lever"></span>
+                    <span class="handle__lock"></span>
+                  </span>
+                </span>
+              </span>
+              <span class="pool" aria-hidden="true"></span>
+            </button>
+            <div class="unit__caption">
+              <p class="unit__title">Databases</p>
+              <p class="unit__desc">Billing Engine · Student DB</p>
+            </div>
+          </li>
+
+          <li class="unit" style="--door:#8a4421;">
+            <button type="button" class="doorway" data-door="tools" aria-label="Enter Web and Vision room">
+              <span class="casing" aria-hidden="true"></span>
+              <span class="opening" aria-hidden="true">
+                <span class="room"></span>
+                <span class="spill"></span>
+                <span class="door">
+                  <span class="door__flute"></span>
+                  <span class="plate">Web &amp; Vision</span>
+                  <span class="handle">
+                    <span class="handle__lever"></span>
+                    <span class="handle__lock"></span>
+                  </span>
+                </span>
+              </span>
+              <span class="pool" aria-hidden="true"></span>
+            </button>
+            <div class="unit__caption">
+              <p class="unit__title">Web &amp; Vision</p>
+              <p class="unit__desc">Price Tool · Color ID</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 4. EXPERIENCE TIMELINE (#about) ================= -->
     <section class="story" id="about" aria-labelledby="storyTitle">
-      <div class="shell story__track">
-        <div class="story__pin">
+      <div class="shell story__grid">
+        <div class="story__clock">
+          <canvas class="story__bg" id="storyCanvas" aria-hidden="true"></canvas>
+          <p class="eyebrow">03 · Experience &amp; Education</p>
+          <h2 class="story__h" id="storyTitle">Timeline</h2>
 
-          <!-- Sticky Left Column: 3D Clock Tunnel Canvas & Rolling Year Counter -->
-          <div class="story__clock">
-            <canvas class="story__bg" id="storyCanvas" aria-hidden="true"></canvas>
-
-            <p class="eyebrow">02 — My Story</p>
-            <h2 class="story__h" id="storyTitle">Let's go back in time.</h2>
-
-            <!-- 4-digit mechanical rolling year counter -->
-            <div class="story__yr" aria-hidden="true">
+          <div class="story__yr-row">
+            <div class="story__yr" aria-live="polite" aria-atomic="true">
               <span class="dg"><span class="dg__c" id="dg0"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
               <span class="dg"><span class="dg__c" id="dg1"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
               <span class="dg"><span class="dg__c" id="dg2"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
               <span class="dg"><span class="dg__c" id="dg3"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
             </div>
-
             <p class="story__when" id="storyWhen">Sep 2024 – Sep 2028</p>
+          </div>
 
-            <div class="story__meter" aria-hidden="true">
-              <span id="storyCount">01</span>
-              <span>/ 04</span>
-              <i class="story__bar"><b id="storyBar"></b></i>
+          <div class="story__meter" aria-hidden="true">
+            <span id="storyCount">01</span>
+            <span>/ 04</span>
+            <i class="story__bar"><b id="storyBar"></b></i>
+          </div>
+        </div>
+
+        <div class="story__list" id="storyList">
+          <article class="ch on" data-y="2024" data-when="Sep 2024 – Sep 2028">
+            <h3 class="ch__title">Started B.E. in Computer Science &amp; Engineering</h3>
+            <p class="ch__role">Sep 2024 – Sep 2028 · East Point College of Engineering and Technology, Bengaluru (VTU)</p>
+            <p class="ch__body">
+              Began undergraduate studies in Computer Science and Engineering, affiliated with Visvesvaraya Technological University.
+            </p>
+            <ul class="tags" role="list">
+              <li>B.E. CSE</li>
+              <li>VTU</li>
+              <li>Bengaluru</li>
+            </ul>
+          </article>
+
+          <article class="ch" data-y="2025" data-when="2025">
+            <h3 class="ch__title">Oracle Cloud Infrastructure AI Foundations Associate</h3>
+            <p class="ch__role">2025 · Certified</p>
+            <p class="ch__body">
+              Earned the Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate certification.
+            </p>
+            <ul class="tags" role="list">
+              <li>OCI</li>
+              <li>AI Foundations</li>
+              <li>Certification</li>
+            </ul>
+          </article>
+
+          <article class="ch" data-y="2026" data-when="June 2026 – Present">
+            <h3 class="ch__title">Backend AI Engineering Intern</h3>
+            <p class="ch__role">June 2026 – Present · FlyRank AI · Remote, India</p>
+            <p class="ch__body">
+              Built the Usage Metering &amp; Billing Engine capstone API (schema review identified 4 critical issues and produced a fix roadmap), a compliant Node.js scraper processing up to 50 pages per run for a downstream RAG pipeline, and asynchronous background-job workflows using Git and GitHub.
+            </p>
+            <ul class="tags" role="list">
+              <li>Node.js</li>
+              <li>Express</li>
+              <li>Prisma</li>
+              <li>PostgreSQL</li>
+              <li>Stripe</li>
+              <li>RAG Data</li>
+            </ul>
+
+            <div class="ch__sub">
+              <h4 class="ch__sub-title">C Programming Intern — CodeAlpha</h4>
+              <p class="ch__sub-meta">July 2026 · Secondary entry</p>
+              <p class="ch__sub-body">
+                Completed C programming assignments covering memory management, algorithms, and data structures.
+              </p>
             </div>
-          </div>
+          </article>
 
-          <!-- Right Column: Timeline Chapters (2024 → 2027) -->
-          <div class="story__list" id="storyList">
-
-            <!-- 2024 -->
-            <article class="ch on" data-y="2024" data-when="Sep 2024 – Sep 2028">
-              <p class="ch__date">Sep 2024 – Sep 2028</p>
-              <h3>Started B.E. in Computer Science &amp; Engineering</h3>
-              <h4>East Point College of Engineering and Technology, Bengaluru (VTU)</h4>
-              <p>
-                Began undergraduate studies in Computer Science and Engineering, affiliated with Visvesvaraya Technological University.
-              </p>
-              <div class="ch__tags">
-                <span>B.E. CSE</span>
-                <span>VTU</span>
-                <span>Bengaluru</span>
-              </div>
-            </article>
-
-            <!-- 2025 -->
-            <article class="ch" data-y="2025" data-when="2025">
-              <p class="ch__date">2025</p>
-              <h3>Oracle Cloud Infrastructure AI Foundations Associate</h3>
-              <h4>2025 Certification</h4>
-              <p>
-                Earned the Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate certification.
-              </p>
-              <div class="ch__tags">
-                <span>OCI</span>
-                <span>AI Foundations</span>
-                <span>Certification</span>
-              </div>
-            </article>
-
-            <!-- 2026 -->
-            <article class="ch" data-y="2026" data-when="June 2026 – Present">
-              <p class="ch__date">June 2026 – Present</p>
-              <h3>Backend AI Engineering Intern</h3>
-              <h4>FlyRank AI · Remote, India</h4>
-              <p>
-                Built the Usage Metering &amp; Billing Engine capstone API (running a schema review that identified 4 critical issues and produced a fix roadmap), a compliant Node.js scraper processing up to 50 pages per run for a downstream RAG pipeline, and asynchronous background-job workflows using Git and GitHub.
-              </p>
-              <div class="ch__tags">
-                <span>Node.js</span>
-                <span>Express</span>
-                <span>Prisma</span>
-                <span>PostgreSQL</span>
-                <span>Stripe</span>
-                <span>RAG Data</span>
-              </div>
-              <div class="ch__sub">
-                <p class="ch__sub-date">July 2026 · Secondary</p>
-                <h4>C Programming Intern — CodeAlpha</h4>
-                <p>Completed C programming assignments covering memory management, algorithms, and data structures.</p>
-              </div>
-            </article>
-
-            <!-- 2027 -->
-            <article class="ch" data-y="2027" data-when="2027 · In progress">
-              <p class="ch__date">2027 · In progress</p>
-              <h3>B.E. in Computer Science &amp; Engineering</h3>
-              <h4>In progress · East Point College of Engineering and Technology</h4>
-              <p>
-                Continuing undergraduate coursework toward expected graduation in September 2028.
-              </p>
-              <div class="ch__tags">
-                <span>In progress</span>
-                <span>B.E. CSE</span>
-              </div>
-            </article>
-
-          </div>
+          <article class="ch" data-y="2027" data-when="2027 · In progress">
+            <h3 class="ch__title">B.E. in Computer Science &amp; Engineering</h3>
+            <p class="ch__role">2027 · In progress · East Point College of Engineering and Technology</p>
+            <p class="ch__body">
+              Continuing undergraduate coursework toward expected graduation in September 2028.
+            </p>
+            <ul class="tags" role="list">
+              <li>In progress</li>
+              <li>B.E. CSE</li>
+            </ul>
+          </article>
         </div>
       </div>
     </section>
 
-
-    <!-- ================= SKILLS & CERTIFICATIONS SECTION (#skills) ================= -->
-    <section class="skills-cert-section" id="skills" aria-labelledby="skillsTitle">
+    <!-- ================= 5. SKILLS & CERTIFICATIONS (#skills) ================= -->
+    <section class="section" id="skills" aria-labelledby="skillsTitle">
       <div class="shell">
-
-        <div class="section-head">
-          <p class="eyebrow">03 — Expertise & Credentials</p>
-          <h2 id="skillsTitle">Technologies & <span>Certifications.</span></h2>
+        <div class="section__head">
+          <p class="eyebrow">04 · Skills &amp; Credentials</p>
+          <h2 class="section__title" id="skillsTitle">Technologies &amp; Certifications</h2>
         </div>
 
         <div class="dual-grid">
+          <div class="skills-grid">
+            <div class="skill-card">
+              <h3>Backend</h3>
+              <ul class="tags" role="list">
+                <li>Node.js</li>
+                <li>Express.js</li>
+                <li>REST API design</li>
+                <li>Prisma</li>
+                <li>Background / async jobs</li>
+                <li>Swagger / OpenAPI</li>
+              </ul>
+            </div>
 
-          <!-- Left Column: Skills Grid -->
-          <div class="category-block">
-            <h3 class="category-title">Technical Skills</h3>
-            <div class="skills-cards">
+            <div class="skill-card">
+              <h3>Languages</h3>
+              <ul class="tags" role="list">
+                <li>Python</li>
+                <li>JavaScript</li>
+                <li>Java</li>
+                <li>C#</li>
+                <li>C</li>
+                <li>C++</li>
+                <li>SQL</li>
+              </ul>
+            </div>
 
-              <div class="skill-card">
-                <h4>Languages</h4>
-                <div class="skill-pill-list">
-                  <span>Python</span>
-                  <span>JavaScript</span>
-                  <span>Java</span>
-                  <span>C#</span>
-                  <span>C</span>
-                  <span>C++</span>
-                  <span>SQL</span>
-                </div>
-              </div>
+            <div class="skill-card">
+              <h3>Databases &amp; AI / Data</h3>
+              <ul class="tags" role="list">
+                <li>PostgreSQL</li>
+                <li>MongoDB</li>
+                <li>MySQL</li>
+                <li>pgvector</li>
+                <li>OpenCV</li>
+                <li>Pandas</li>
+                <li>NumPy</li>
+                <li>RAG data prep</li>
+              </ul>
+            </div>
 
-              <div class="skill-card">
-                <h4>Backend &amp; APIs</h4>
-                <div class="skill-pill-list">
-                  <span>Node.js</span>
-                  <span>Express.js</span>
-                  <span>REST API design</span>
-                  <span>Prisma</span>
-                  <span>Background / async jobs</span>
-                  <span>Swagger / OpenAPI</span>
-                </div>
-              </div>
-
-              <div class="skill-card">
-                <h4>Databases &amp; AI / Data</h4>
-                <div class="skill-pill-list">
-                  <span>PostgreSQL</span>
-                  <span>MongoDB</span>
-                  <span>MySQL</span>
-                  <span>pgvector</span>
-                  <span>OpenCV</span>
-                  <span>Pandas</span>
-                  <span>NumPy</span>
-                  <span>RAG data prep</span>
-                </div>
-              </div>
-
-              <div class="skill-card">
-                <h4>Tools</h4>
-                <div class="skill-pill-list">
-                  <span>Git</span>
-                  <span>GitHub</span>
-                  <span>Docker</span>
-                  <span>Postman</span>
-                  <span>dotenv</span>
-                  <span>Winston</span>
-                  <span>React.js</span>
-                </div>
-              </div>
-
+            <div class="skill-card">
+              <h3>Tools</h3>
+              <ul class="tags" role="list">
+                <li>Git</li>
+                <li>GitHub</li>
+                <li>Docker</li>
+                <li>Postman</li>
+                <li>dotenv</li>
+                <li>Winston</li>
+                <li>React.js</li>
+              </ul>
             </div>
           </div>
 
-          <!-- Right Column: Certifications Grid -->
-          <div class="category-block">
-            <h3 class="category-title">Verified Certifications</h3>
-            <div class="cert-cards">
-
-              <div class="cert-card">
-                <div class="cert-badge" aria-hidden="true">◆</div>
-                <div class="cert-info">
-                  <h4>Oracle Cloud Infrastructure 2025</h4>
-                  <p>Certified AI Foundations Associate</p>
-                </div>
-              </div>
-
-              <div class="cert-card">
-                <div class="cert-badge" aria-hidden="true">◆</div>
-                <div class="cert-info">
-                  <h4>Anthropic Academy</h4>
-                  <p>AI Fluency: Framework &amp; Foundations</p>
-                </div>
-              </div>
-
-              <div class="cert-card">
-                <div class="cert-badge" aria-hidden="true">◆</div>
-                <div class="cert-info">
-                  <h4>Anthropic Academy</h4>
-                  <p>Claude 101</p>
-                </div>
-              </div>
-
-              <div class="cert-card">
-                <div class="cert-badge" aria-hidden="true">◆</div>
-                <div class="cert-info">
-                  <h4>HackerRank</h4>
-                  <p>Frontend Developer (React)</p>
-                </div>
-              </div>
-
+          <div class="cert-list">
+            <div class="cert-card">
+              <h3>Oracle Cloud Infrastructure 2025</h3>
+              <p>Certified AI Foundations Associate</p>
+            </div>
+            <div class="cert-card">
+              <h3>Anthropic Academy</h3>
+              <p>AI Fluency: Framework &amp; Foundations</p>
+            </div>
+            <div class="cert-card">
+              <h3>Anthropic Academy</h3>
+              <p>Claude 101</p>
+            </div>
+            <div class="cert-card">
+              <h3>HackerRank</h3>
+              <p>Frontend Developer (React)</p>
             </div>
           </div>
-
         </div>
       </div>
     </section>
-
   </main>
 
-
-  <!-- ================= SIGNATURE FULL-WIDTH CONTACT FOOTER (.sf) ================= -->
+  <!-- ================= 6. CONTACT FOOTER (#contact) ================= -->
   <footer class="sf" id="contact" aria-labelledby="sfTitle">
-    <div class="shell sf__in">
-
-      <p class="sf__eye">
-        <i></i> Available for new opportunities
-      </p>
-
+    <div class="shell">
+      <p class="sf__eye">Available for internships &amp; backend roles</p>
       <h2 class="sf__h" id="sfTitle">
-        Need something built?
-        <span>Let's make it happen.</span>
+        Let's build something reliable.
       </h2>
-
       <p class="sf__p">
         Available for backend engineering internships, API design, and applied AI backend work.
       </p>
 
-      <!-- Action Row -->
       <div class="sf__cta">
-        <!-- Quick-copy Email Pill -->
-        <button class="sf__email-pill" id="copyEmailBtn" aria-label="Copy email address to clipboard">
+        <button type="button" class="sf__email-pill" id="copyEmailBtn" aria-label="Copy email address yuvanharshaj@gmail.com">
           <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24">
             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
             <polyline points="22,6 12,13 2,6"></polyline>
           </svg>
-          <span id="copyEmailText">yuvanharshaj@gmail.com</span>
-          <span class="sf__copy-tip" id="copyTip">Copied to clipboard!</span>
+          <span>yuvanharshaj@gmail.com</span>
+          <span class="sf__copy-tip" id="copyTip" role="status" aria-live="polite"></span>
         </button>
 
-        <button class="sf__ghost" data-contact>
-          Send Inquiry Form →
+        <button type="button" class="sf__ghost" data-contact>
+          Send Inquiry →
         </button>
 
         <a href="assets/resume.pdf" class="sf__ghost" download="Yuvan_Harshaj_Resume.pdf">
-          Download CV
+          Download Resume
         </a>
       </div>
 
-      <!-- Navigation Columns -->
       <div class="sf__cols">
         <div>
           <h3>Expertise</h3>
-          <ul>
-            <li><button data-door="backend">Backend Architecture</button></li>
-            <li><button data-door="ai">AI & Vector Search</button></li>
-            <li><button data-door="cloud">Databases & Cloud</button></li>
-            <li><button data-door="tools">Web & Vision Tools</button></li>
+          <ul role="list">
+            <li><button type="button" data-door="backend">Backend</button></li>
+            <li><button type="button" data-door="ai">AI</button></li>
+            <li><button type="button" data-door="cloud">Databases</button></li>
+            <li><button type="button" data-door="tools">Web &amp; Vision</button></li>
           </ul>
         </div>
-
         <div>
           <h3>Navigate</h3>
-          <ul>
-            <li><button data-go="home">Home</button></li>
-            <li><button data-go="works">Doors & Skills</button></li>
-            <li><button data-go="projects">Projects Stack</button></li>
-            <li><button data-go="about">My Story</button></li>
-            <li><button data-go="skills">Certifications</button></li>
+          <ul role="list">
+            <li><button type="button" data-go="home">Intro</button></li>
+            <li><button type="button" data-go="projects">Projects</button></li>
+            <li><button type="button" data-go="works">Rooms</button></li>
+            <li><button type="button" data-go="about">Experience</button></li>
+            <li><button type="button" data-go="skills">Skills</button></li>
           </ul>
         </div>
-
         <div>
           <h3>Connect</h3>
-          <ul>
+          <ul role="list">
             <li><a href="https://github.com/yuvanharshaj" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
             <li><a href="https://www.linkedin.com/in/yuvanharshaj-34505a331" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
-            <li><a href="mailto:yuvanharshaj@gmail.com">Email Direct ↗</a></li>
+            <li><a href="mailto:yuvanharshaj@gmail.com">Email ↗</a></li>
           </ul>
         </div>
-
         <div>
           <h3>Status</h3>
-          <ul>
+          <ul role="list">
             <li class="st">Available for work</li>
             <li class="st">Bengaluru, India (IST)</li>
             <li class="st">Remote-first</li>
@@ -863,136 +755,119 @@
         </div>
       </div>
 
-      <!-- Giant Full-Width Signature Banner -->
-      <div class="sf__word" aria-hidden="true">
-        <span>YUVAN HARSHAJ</span>
-      </div>
-
-      <!-- Footer Bottom Bar -->
       <div class="sf__bot">
-        <span>© <span id="fYear">2026</span> Yuvan Harshaj. Designed with precision.</span>
-        <button data-go="home">Back to top ↑</button>
+        <span>© <span id="fYear">2026</span> Yuvan Harshaj</span>
+        <button type="button" data-go="home">Back to top ↑</button>
       </div>
-
     </div>
   </footer>
 
-
-  <!-- ================= 3D HOLOGRAPHIC ABILITY CARD MODAL (#holo) ================= -->
-  <div class="holo" id="holo" role="dialog" aria-modal="true" aria-label="Yuvan Harshaj Ability Card" hidden>
+  <!-- ================= PROFILE CARD MODAL (#holo) ================= -->
+  <div class="holo" id="holo" role="dialog" aria-modal="true" aria-label="Yuvan Harshaj Profile Card" hidden>
     <div class="holo__card-wrap">
-      <div class="hc" id="hc" tabindex="0" title="Tap to flip card">
-
-        <!-- Front Face -->
+      <div class="hc" id="hc" tabindex="0" role="button" aria-label="Flip profile card">
         <div class="hc__face hc__front">
           <div class="hc__front-photo">
-            <img src="assets/profile.jpg" alt="Yuvan Harshaj photo">
-            <div class="hc__foil" aria-hidden="true"></div>
+            <img src="assets/profile.jpg" alt="Portrait of Yuvan Harshaj" width="318" height="288">
           </div>
           <div>
-            <h3 style="color:#FAF8F5;font-size:1.25rem;font-weight:700;">Yuvan Harshaj</h3>
-            <p style="color:#C8BDB7;font-size:0.8125rem;font-family:var(--font-mono);">Backend AI Engineer</p>
+            <h3>Yuvan Harshaj</h3>
+            <p class="hc__sub">Backend AI Engineer</p>
           </div>
-          <div class="hc__focus">
-            <span class="hc__chip">Node.js &amp; Express</span>
-            <span class="hc__chip">PostgreSQL &amp; Prisma</span>
-            <span class="hc__chip">REST APIs &amp; Swagger</span>
-            <span class="hc__chip">RAG Data &amp; AI Workflows</span>
-          </div>
+          <ul class="hc__focus" role="list">
+            <li class="hc__chip">Node.js &amp; Express</li>
+            <li class="hc__chip">PostgreSQL &amp; Prisma</li>
+            <li class="hc__chip">REST APIs &amp; Swagger</li>
+            <li class="hc__chip">RAG Data &amp; AI Workflows</li>
+          </ul>
         </div>
 
-        <!-- Back Face -->
         <div class="hc__face hc__back">
           <div>
             <h3>Yuvan Harshaj</h3>
-            <p style="color:var(--accent);font-family:var(--font-mono);font-size:0.8125rem;margin-bottom:1rem;">Bengaluru, India</p>
-            <p>
+            <p class="hc__sub">Bengaluru, India</p>
+            <p class="hc__bio">
               Computer Science &amp; Engineering undergraduate and Backend AI Engineering Intern at FlyRank AI.
             </p>
           </div>
           <div>
-            <h4 style="color:#FAF8F5;font-size:0.875rem;margin-bottom:0.5rem;font-family:var(--font-mono);text-transform:uppercase;">Core Stack</h4>
-            <p style="font-size:0.8125rem;color:#CFC5C0;line-height:1.7;">
+            <h4>Core Stack</h4>
+            <p class="hc__stack">
               Node.js · Express.js · Prisma · PostgreSQL · Python · SQL · MongoDB · MySQL · Docker · Git · Swagger · Postman
             </p>
           </div>
-          <p class="hc__hint">Tap to flip back</p>
+          <p class="hc__hint">Click or press Enter to flip back</p>
         </div>
-
       </div>
-      <p class="hc__hint">Move across the card to tilt · Tap to flip</p>
+      <p class="hc__hint">Click or press Enter to flip</p>
     </div>
-
-    <button class="holo__close" id="holoClose" aria-label="Close ability card">Close [Esc]</button>
+    <button type="button" class="holo__close" id="holoClose" aria-label="Close profile card">Close [Esc]</button>
   </div>
 
-
-  <!-- ================= CONTACT INQUIRY MODAL (#modal) ================= -->
+  <!-- ================= CONTACT MODAL (#modal) ================= -->
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
     <div class="modal__panel">
-      <button class="modal__close" id="modalClose" aria-label="Close dialog">✕</button>
+      <button type="button" class="modal__close" id="modalClose" aria-label="Close inquiry dialog">
+        <span aria-hidden="true">✕</span>
+      </button>
 
       <div class="mhead">
-        <p>Inquiry Form</p>
-        <h2 id="modalTitle">Tell me what you need built.</h2>
+        <p class="eyebrow">Inquiry</p>
+        <h2 id="modalTitle">Tell me what you're building.</h2>
       </div>
 
       <form class="mform" id="contactForm" novalidate>
         <div class="form-group">
           <label for="contactName">Your Name</label>
-          <input type="text" id="contactName" name="name" placeholder="John Doe" required>
+          <input type="text" id="contactName" name="name" placeholder="Your name" required autocomplete="name">
         </div>
 
         <div class="form-group">
           <label for="contactEmail">Email Address</label>
-          <input type="email" id="contactEmail" name="email" placeholder="john@example.com" required>
+          <input type="email" id="contactEmail" name="email" placeholder="you@example.com" required autocomplete="email">
         </div>
 
         <div class="form-group">
-          <label for="contactService">Project Focus</label>
+          <label for="contactService">Focus</label>
           <select id="contactService" name="service">
-            <option value="Backend System & APIs">Backend System & APIs</option>
-            <option value="AI / Vector Search Integration">AI / Vector Search Integration</option>
-            <option value="Database Design & Optimization">Database Design & Optimization</option>
-            <option value="Full-Stack Application">Full-Stack Application</option>
-            <option value="Other Technical Collaboration">Other Technical Collaboration</option>
+            <option value="Backend APIs & Services">Backend APIs &amp; Services</option>
+            <option value="AI / RAG Data Pipelines">AI / RAG Data Pipelines</option>
+            <option value="Database Schema & Review">Database Schema &amp; Review</option>
+            <option value="Internship Opportunity">Internship Opportunity</option>
+            <option value="Other">Other</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label for="contactMessage">Project Details</label>
-          <textarea id="contactMessage" name="message" rows="4" placeholder="Briefly describe what you're looking to build..." required></textarea>
+          <label for="contactMessage">Message</label>
+          <textarea id="contactMessage" name="message" rows="4" placeholder="Briefly describe the role or project..." required></textarea>
         </div>
 
-        <button type="submit" class="pill pill--dark" style="width:100%;margin-top:0.5rem;">
-          <span>Send Message</span>
-        </button>
-
-        <p class="form-status" id="formStatus"></p>
+        <button type="submit" class="btn btn--primary btn--full">Send Message</button>
+        <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
       </form>
     </div>
   </div>
 
-
-  <!-- ================= MOBILE DRAWER MENU (#navm) ================= -->
-  <div class="navm" id="navm" role="dialog" aria-modal="true" aria-label="Mobile Navigation Menu" hidden>
+  <!-- ================= MOBILE NAVIGATION DRAWER (#navm) ================= -->
+  <div class="navm" id="navm" role="dialog" aria-modal="true" aria-label="Mobile navigation menu" hidden>
     <div class="navm__top">
-      <span class="navm__brand">Yuvan Harshaj</span>
-      <button class="navm__close" id="navmClose">Close ✕</button>
+      <span class="brand">Yuvan Harshaj</span>
+      <button type="button" class="navm__close" id="navmClose">Close <span aria-hidden="true">✕</span></button>
     </div>
 
-    <nav class="navm__nav" aria-label="Mobile Navigation">
-      <button data-go="home">Home</button>
-      <button data-go="works">Doors & Skills</button>
-      <button data-go="projects">Projects Stack</button>
-      <button data-go="about">My Story</button>
-      <button data-go="skills">Technologies</button>
-      <button data-contact>Contact</button>
+    <nav class="navm__nav" aria-label="Mobile navigation">
+      <button type="button" data-go="home">Intro</button>
+      <button type="button" data-go="projects">Projects</button>
+      <button type="button" data-go="works">Rooms</button>
+      <button type="button" data-go="about">Experience</button>
+      <button type="button" data-go="skills">Skills</button>
+      <button type="button" data-contact>Contact</button>
     </nav>
 
     <div class="navm__bot">
-      <span>Bangalore, India</span>
-      <button data-contact>Hire me →</button>
+      <span>Bengaluru, India</span>
+      <button type="button" data-contact>Contact →</button>
     </div>
   </div>
 

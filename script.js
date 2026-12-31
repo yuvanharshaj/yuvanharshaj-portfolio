@@ -1,28 +1,33 @@
 /**
- * YUVAN HARSHAJ — PORTFOLIO INTERACTIONS SCRIPT
- * Replicating therishithakor.com motion, physics & micro-interactions:
- * - 26-node Verlet Rope physics pull-cord for Dark/Light mode
- * - 000-100 Preloader HUD counter & curtain exit
- * - Bangalore live local-time ticker
- * - 3D desk-calendar skill flipper in hero
- * - 3D fluted glass doors with light spills & magnetic cursor badge
- * - Stacking project cards deck with category filters
- * - Scroll-synced canvas clock tunnel & mechanical rolling year counter
- * - 3D holographic tilt-and-flip ability card
- * - Copy email pill with instant feedback toast
- * - Contact inquiry modal & mobile drawer
- * - Fullscreen toggle on key 'F'
+ * YUVAN HARSHAJ — PORTFOLIO SCRIPT
+ * Plain JS, no framework:
+ * - Theme management + Verlet physics pull-cord switch
+ * - Bengaluru IST live clock (minute-aligned)
+ * - Hero role flipper with grammar & zero layout shift
+ * - Doors filter action (upgraded to walk-in rooms in Phase 4)
+ * - Project category filter (role=group + aria-pressed)
+ * - Single-loop offscreen-paused clock tunnel + rolling year ticker
+ * - Shared modal scroll lock, focus trap, inert background, focus restore
+ * - Copy email with safe fallback + validated contact form
+ * - rAF-throttled scroll spy for active nav state
  */
 
 (function () {
   'use strict';
 
   const root = document.documentElement;
-  const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let isReduced = reducedMQ.matches;
+  reducedMQ.addEventListener?.('change', e => {
+    isReduced = e.matches;
+    if (redrawTunnel) redrawTunnel();
+  });
+
+  let wakeCord = null;
+  let redrawTunnel = null;
 
   /* ==========================================================================
-     1. THEME MANAGEMENT (DARK / LIGHT MODE)
+     1. THEME MANAGEMENT
      ========================================================================== */
   const MODE_KEY = 'yuvan-mode';
 
@@ -30,71 +35,31 @@
     try {
       const saved = localStorage.getItem(MODE_KEY);
       if (saved === 'dark' || saved === 'light') return saved;
-    } catch (e) {}
+    } catch (_) {}
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 
   function setMode(mode, save = true) {
     root.dataset.mode = mode;
     const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) {
-      themeMeta.setAttribute('content', mode === 'dark' ? '#0E0D0D' : '#E8E4E0');
-    }
+    if (themeMeta) themeMeta.setAttribute('content', mode === 'dark' ? '#0F0E0D' : '#ECE8E2');
     const cordHit = document.getElementById('cordHit');
-    if (cordHit) {
-      cordHit.setAttribute('aria-checked', String(mode === 'dark'));
-    }
+    if (cordHit) cordHit.setAttribute('aria-checked', String(mode === 'dark'));
     if (save) {
-      try { localStorage.setItem(MODE_KEY, mode); } catch (e) {}
+      try { localStorage.setItem(MODE_KEY, mode); } catch (_) {}
     }
-    if (window.__redrawTunnel) window.__redrawTunnel();
-    if (window.__cordWake) window.__cordWake();
+    if (redrawTunnel) redrawTunnel();
+    if (wakeCord) wakeCord();
   }
 
   function toggleMode() {
-    const next = root.dataset.mode === 'dark' ? 'light' : 'dark';
-    setMode(next, true);
+    setMode(root.dataset.mode === 'dark' ? 'light' : 'dark', true);
   }
 
   setMode(getMode(), false);
 
   /* ==========================================================================
-     2. PRELOADER ANIMATION (000 -> 100)
-     ========================================================================== */
-  const loader = document.getElementById('loader');
-  const ldCount = document.getElementById('ldCount');
-  const ldBar = document.getElementById('ldBar');
-
-  if (loader && ldCount && ldBar) {
-    let progress = 0;
-    const duration = 1400; // ms
-    const startTime = performance.now();
-
-    function updateLoader(now) {
-      const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / duration);
-      // Ease out cubic
-      const ease = 1 - Math.pow(1 - t, 3);
-      progress = Math.round(ease * 100);
-
-      ldCount.textContent = String(progress).padStart(3, '0');
-      ldBar.style.width = progress + '%';
-
-      if (t < 1) {
-        requestAnimationFrame(updateLoader);
-      } else {
-        setTimeout(() => {
-          loader.classList.add('loaded');
-          setTimeout(() => { loader.style.display = 'none'; }, 800);
-        }, 150);
-      }
-    }
-    requestAnimationFrame(updateLoader);
-  }
-
-  /* ==========================================================================
-     3. VERLET PHYSICS PULL CORD
-     A 26-particle physical hanging rope that swings, reacts to pointer & pulls down
+     2. VERLET PHYSICS PULL CORD
      ========================================================================== */
   (function initPullCord() {
     const wrap = document.getElementById('cord');
@@ -103,11 +68,11 @@
     if (!wrap || !cv || !hit) return;
 
     const ctx = cv.getContext('2d');
-    const N = 26;            // segments
-    const G = 4500;          // gravity px/s²
-    const ITER = 16;         // constraint relaxation passes
-    let dpr = 1, W = 320, H = 480;
-    let L = 210, EXT_MAX = 54, HIDDEN = 65, seg = 10, ax = 220, thick = 3.4, knobS = 1.15;
+    const N = 22;
+    const G = 4500;
+    const ITER = 14;
+    let dpr = 1, W = 240, H = 360;
+    let L = 180, EXT_MAX = 50, HIDDEN = 66, seg = 10, ax = 180, thick = 3.2, knobS = 1.1;
     let pts = [];
     let ext = 0, extV = 0, armed = true;
     let grab = -1, grabOff = { x: 0, y: 0 }, target = null, ptr = null, ptrPrev = null;
@@ -118,38 +83,40 @@
     function layout() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      let offset = 4.5 * 16;
+      let offset;
       if (vw >= 1024) {
-        offset = 4.5 * 16;
-        L = Math.min(260, Math.max(180, vh * 0.28));
-        EXT_MAX = 68;
-        thick = 3.6;
-        knobS = 1.25;
-      } else if (vw >= 640) {
-        offset = 5.5 * 16;
-        L = Math.min(210, Math.max(150, vh * 0.22));
-        EXT_MAX = 58;
-        thick = 3.2;
+        offset = 3.2 * 16;
+        L = Math.min(220, Math.max(150, vh * 0.24));
+        EXT_MAX = 56;
+        thick = 3.4;
         knobS = 1.15;
-      } else {
-        offset = 4.2 * 16;
-        L = 90;
-        EXT_MAX = 50;
+        W = 220;
+      } else if (vw >= 640) {
+        offset = 2.5 * 16;
+        L = Math.min(180, Math.max(130, vh * 0.2));
+        EXT_MAX = 48;
         thick = 3.0;
         knobS = 1.05;
+        W = 190;
+      } else {
+        // Keep clear of the mobile header buttons (Menu / Clock)
+        offset = 1.35 * 16;
+        L = 110;
+        EXT_MAX = 42;
+        thick = 2.8;
+        knobS = 0.95;
+        W = 130;
       }
 
       HIDDEN = EXT_MAX + 16;
-      W = Math.min(vw, 340);
-      H = Math.round(L + EXT_MAX + 160);
+      H = Math.round(L + EXT_MAX + 140);
       wrap.style.height = H + 'px';
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
 
       const newAx = W - offset;
-      const total = L + HIDDEN;
-      seg = total / N;
+      seg = (L + HIDDEN) / N;
 
       if (!pts.length) {
         for (let i = 0; i <= N; i++) {
@@ -161,6 +128,7 @@
         for (const p of pts) { p.x += dx; p.px += dx; }
       }
       ax = newAx;
+      drawCord();
       wake();
     }
 
@@ -171,12 +139,10 @@
         extV += (-K * ext - C * extV) * dt;
         ext += extV * dt;
       }
-
-      // Check click threshold
       if (ext > EXT_MAX * 0.78 && armed) {
         armed = false;
         toggleMode();
-        try { navigator.vibrate?.(15); } catch (e) {}
+        try { navigator.vibrate?.(15); } catch (_) {}
       }
       if (ext < EXT_MAX * 0.25) armed = true;
 
@@ -184,8 +150,8 @@
       a.x = a.px = ax;
       a.y = a.py = -HIDDEN + ext;
 
-      const wind = isReduced ? 0 : (Math.sin(t * 0.6) * 12 + Math.sin(t * 1.6 + 1.2) * 6);
-      const damp = grab >= 0 ? 0.992 : 0.988;
+      const wind = isReduced ? 0 : (Math.sin(t * 0.6) * 10 + Math.sin(t * 1.6 + 1.2) * 5);
+      const damp = grab >= 0 ? 0.992 : 0.986;
 
       for (let i = 1; i <= N; i++) {
         if (i === grab) continue;
@@ -209,8 +175,8 @@
       for (let k = 0; k < ITER; k++) {
         for (let i = 0; i < N; i++) {
           const p1 = pts[i], p2 = pts[i + 1];
-          const w1 = (i === grab) ? 0 : p1.w;
-          const w2 = (i + 1 === grab) ? 0 : p2.w;
+          const w1 = i === grab ? 0 : p1.w;
+          const w2 = i + 1 === grab ? 0 : p2.w;
           const sw = w1 + w2;
           if (!sw) continue;
           const dx = p2.x - p1.x, dy = p2.y - p1.y;
@@ -225,18 +191,16 @@
 
       for (let i = 1; i <= N; i++) {
         const p = pts[i];
-        if (p.x < 14) p.x = 14;
-        else if (p.x > W - 14) p.x = W - 14;
-        if (p.y > H - 46) p.y = H - 46;
+        p.x = Math.max(12, Math.min(W - 12, p.x));
+        if (p.y > H - 44) p.y = H - 44;
       }
     }
 
     function updateDrag() {
       if (grab < 0 || !ptr) return;
       let tx = ptr.x - grabOff.x, ty = ptr.y - grabOff.y;
-      const bx = ax, by = -HIDDEN;
-      const reach = grab * seg;
-      let dx = tx - bx, dy = ty - by, d = Math.hypot(dx, dy) || 1e-6;
+      const bx = ax, by = -HIDDEN, reach = grab * seg;
+      const dx = tx - bx, dy = ty - by, d = Math.hypot(dx, dy) || 1e-6;
       let need = d - reach;
       if (need > EXT_MAX) {
         const over = need - EXT_MAX;
@@ -245,17 +209,16 @@
         ty = by + dy / d * allowed;
         need = EXT_MAX;
       }
-      const targetExt = Math.max(0, need);
       const prevExt = ext;
-      ext += (targetExt - ext) * 0.55;
+      ext += (Math.max(0, need) - ext) * 0.55;
       extV = (ext - prevExt) * 60;
-      target = { x: Math.max(14, Math.min(W - 14, tx)), y: Math.min(H - 46, ty) };
+      target = { x: Math.max(12, Math.min(W - 12, tx)), y: Math.min(H - 44, ty) };
     }
 
-    const localCoord = e => {
+    function localCoord(e) {
       const r = wrap.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
-    };
+    }
 
     function startDrag(e, idx) {
       wake();
@@ -285,14 +248,12 @@
       if (grab < 0) return;
       const g = pts[grab];
       if (ptr && ptrPrev) {
-        const vx = ptr.x - ptrPrev.x, vy = ptr.y - ptrPrev.y;
-        g.px = g.x - vx * 0.5;
-        g.py = g.y - vy * 0.5;
+        g.px = g.x - (ptr.x - ptrPrev.x) * 0.5;
+        g.py = g.y - (ptr.y - ptrPrev.y) * 0.5;
       }
       const tap = moved < 6 && performance.now() - downAt < 300;
       grab = -1;
-      target = null;
-      ptr = ptrPrev = null;
+      target = ptr = ptrPrev = null;
       wrap.classList.remove('dragging');
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', endDrag);
@@ -301,6 +262,10 @@
     }
 
     function tug() {
+      if (isReduced) {
+        toggleMode();
+        return;
+      }
       wake();
       extV = EXT_MAX * 42;
       pts[N].px = pts[N].x + 2;
@@ -319,32 +284,30 @@
       }
     });
 
-    // Brushing the rope nudges it
+    // Fast-reject pointermove outside the cord's bounding column
     window.addEventListener('pointermove', e => {
-      if (grab >= 0 || e.pointerType !== 'mouse') return;
+      if (grab >= 0 || isReduced || e.pointerType !== 'mouse') return;
+      if (e.clientX < window.innerWidth - W - 20 || e.clientY > H + 20) return;
       const p = localCoord(e);
-      if (p.x < -20 || p.y < -20 || p.x > W + 20 || p.y > H + 20) return;
-      wake();
+      let nudged = false;
       for (let i = 2; i <= N; i++) {
         const q = pts[i];
         const d = Math.hypot(q.x - p.x, q.y - p.y);
         if (d < 18) {
-          const f = (1 - d / 18) * 0.35;
-          q.x += (p.x - q.x) * f;
+          q.x += (p.x - q.x) * (1 - d / 18) * 0.3;
+          nudged = true;
         }
       }
+      if (nudged) wake();
     }, { passive: true });
 
     function pathThrough(c, ps) {
       c.beginPath();
       c.moveTo(ps[0].x, ps[0].y);
       for (let i = 1; i < ps.length - 1; i++) {
-        const mx = (ps[i].x + ps[i + 1].x) / 2;
-        const my = (ps[i].y + ps[i + 1].y) / 2;
-        c.quadraticCurveTo(ps[i].x, ps[i].y, mx, my);
+        c.quadraticCurveTo(ps[i].x, ps[i].y, (ps[i].x + ps[i + 1].x) / 2, (ps[i].y + ps[i + 1].y) / 2);
       }
-      const l = ps[ps.length - 1];
-      c.lineTo(l.x, l.y);
+      c.lineTo(ps[ps.length - 1].x, ps[ps.length - 1].y);
     }
 
     function knobPath(c) {
@@ -362,7 +325,6 @@
       c.translate(x, y);
       c.rotate(ang - Math.PI / 2);
       c.scale(knobS, knobS);
-
       if (shadowOnly) {
         knobPath(c);
         c.fill();
@@ -370,36 +332,23 @@
         c.restore();
         return;
       }
-
-      // Brass ferrule
       const fg = c.createLinearGradient(-3.6, 0, 3.6, 0);
       fg.addColorStop(0, '#5b4a2c');
-      fg.addColorStop(0.3, '#e8d59e');
-      fg.addColorStop(0.55, '#b0924f');
+      fg.addColorStop(0.35, '#e8d59e');
       fg.addColorStop(1, '#4a3a1f');
       c.fillStyle = fg;
-      c.beginPath();
-      c.rect(-3.5, -0.6, 7, 7.6);
-      c.fill();
-
-      // Turned Walnut wood bob
+      c.fillRect(-3.5, -0.6, 7, 7.6);
       knobPath(c);
       const bg = c.createLinearGradient(-9.6, 0, 9.6, 0);
       bg.addColorStop(0, '#24150c');
-      bg.addColorStop(0.22, '#6b3f22');
-      bg.addColorStop(0.4, '#a8693d');
-      bg.addColorStop(0.58, '#7c4828');
-      bg.addColorStop(0.85, '#3b2213');
+      bg.addColorStop(0.38, '#a8693d');
       bg.addColorStop(1, '#1d110a');
       c.fillStyle = bg;
       c.fill();
-
-      // Specular shine
       c.fillStyle = 'rgba(255,240,220,0.4)';
       c.beginPath();
       c.ellipse(-4.4, 20.5, 1.2, 5.2, -0.08, 0, Math.PI * 2);
       c.fill();
-
       c.restore();
     }
 
@@ -407,26 +356,23 @@
       const c = ctx;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.clearRect(0, 0, W, H);
-      const ps = pts;
-      const last = ps[N], prev = ps[N - 1];
+      const last = pts[N], prev = pts[N - 1];
       const ang = Math.atan2(last.y - prev.y, last.x - prev.x);
 
-      // Shadow
       c.save();
-      c.translate(6, 10);
+      c.translate(5, 8);
       c.strokeStyle = 'rgba(0,0,0,0.18)';
       c.lineWidth = thick + 1.2;
       c.lineCap = 'round';
-      pathThrough(c, ps);
+      pathThrough(c, pts);
       c.stroke();
-      c.fillStyle = 'rgba(0,0,0,0.22)';
+      c.fillStyle = 'rgba(0,0,0,0.2)';
       drawKnob(c, last.x, last.y, ang, true);
       c.restore();
 
-      // Braided cotton cord
       c.lineCap = 'round';
       c.lineJoin = 'round';
-      pathThrough(c, ps);
+      pathThrough(c, pts);
       c.strokeStyle = '#6f6455';
       c.lineWidth = thick + 1.2;
       c.stroke();
@@ -434,10 +380,7 @@
       c.lineWidth = thick;
       c.stroke();
 
-      // Walnut knob
       drawKnob(c, last.x, last.y, ang, false);
-
-      // Keep hit button attached to knob
       const kx = last.x + Math.cos(ang) * 20 * knobS;
       const ky = last.y + Math.sin(ang) * 20 * knobS;
       hit.style.transform = `translate(${kx}px, ${ky}px)`;
@@ -451,14 +394,12 @@
       acc = 0;
       requestAnimationFrame(cordLoop);
     }
-    window.__cordWake = wake;
+    wakeCord = wake;
 
     function cordLoop(now) {
       if (!lastT) lastT = now;
-      let dt = Math.min(0.04, (now - lastT) / 1000);
+      acc += Math.min(0.04, (now - lastT) / 1000);
       lastT = now;
-      acc += dt;
-
       updateDrag();
       while (acc >= 1 / 120) {
         stepPhysics(1 / 120);
@@ -466,31 +407,30 @@
       }
       drawCord();
 
-      // Energy check
       let vMax = Math.abs(extV);
       for (let i = 1; i <= N; i++) {
         vMax = Math.max(vMax, Math.hypot(pts[i].x - pts[i].px, pts[i].y - pts[i].py));
       }
       if (grab < 0 && vMax < 0.04 && Math.abs(ext) < 0.2) {
         still++;
-        if (still > 60) {
-          sleeping = true;
-          return;
-        }
+        if (still > 50) { sleeping = true; return; }
       } else {
         still = 0;
       }
-
       requestAnimationFrame(cordLoop);
     }
 
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(layout, 120);
+    });
     layout();
-    window.addEventListener('resize', layout);
     requestAnimationFrame(cordLoop);
   })();
 
   /* ==========================================================================
-     4. BANGALORE LIVE CLOCK TICKER (IST date & time)
+     3. BENGALURU IST LIVE CLOCK (minute-aligned)
      ========================================================================== */
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const istTimeFmt = new Intl.DateTimeFormat('en-US', {
@@ -509,16 +449,15 @@
   let clockTimer = null;
   function tickClock() {
     const now = new Date();
-    const istTimeStr = istTimeFmt.format(now).toLowerCase();
+    const timeStr = istTimeFmt.format(now).toLowerCase();
     const parts = Object.fromEntries(istDateFmt.formatToParts(now).map(p => [p.type, p.value]));
     const day = parts.day;
-    const monthIdx = Math.max(0, Math.min(11, Number(parts.month) - 1));
-    const month = MONTHS[monthIdx];
+    const month = MONTHS[Math.max(0, Math.min(11, Number(parts.month) - 1))];
     const year = parts.year;
 
-    document.querySelectorAll('[data-time]').forEach(el => el.textContent = istTimeStr);
-    document.querySelectorAll('[data-date]').forEach(el => el.textContent = `${day} ${month}, ${year}`);
-    document.querySelectorAll('[data-dshort]').forEach(el => el.textContent = `${day} ${month.slice(0, 3)}`);
+    document.querySelectorAll('[data-time]').forEach(el => { el.textContent = timeStr; });
+    document.querySelectorAll('[data-date]').forEach(el => { el.textContent = `${day} ${month}, ${year}`; });
+    document.querySelectorAll('[data-dshort]').forEach(el => { el.textContent = `${day} ${month.slice(0, 3)}`; });
     const fYear = document.getElementById('fYear');
     if (fYear) fYear.textContent = year;
 
@@ -529,7 +468,7 @@
   tickClock();
 
   /* ==========================================================================
-     5. HERO DESK CALENDAR SKILL FLIPPER
+     4. HERO ROLE FLIPPER (grammar + zero layout shift + reduced motion)
      ========================================================================== */
   (function initCalFlipper() {
     const calWord = document.getElementById('calWord');
@@ -545,99 +484,62 @@
     let index = 0;
 
     setInterval(() => {
-      if (document.hidden) return;
+      if (isReduced || document.hidden) return;
       index = (index + 1) % roles.length;
       calWord.style.opacity = '0';
-      calWord.style.transform = 'translateY(8px)';
+      calWord.style.transform = 'translateY(6px)';
       setTimeout(() => {
         if (calArt) calArt.textContent = roles[index].art;
         calWord.textContent = roles[index].text;
         calWord.style.opacity = '1';
         calWord.style.transform = 'translateY(0)';
-      }, 200);
-    }, 2800);
+      }, 220);
+    }, 3200);
   })();
 
   /* ==========================================================================
-     6. THE 3D DOORS INTERACTION & MAGNETIC CURSOR
-     ========================================================================== */
-  (function initDoors() {
-    const doorsSec = document.getElementById('works');
-    const badge = document.getElementById('doorCursor');
-    const allDoorTriggers = document.querySelectorAll('[data-door]');
-    if (!allDoorTriggers.length) return;
-
-    // Magnetic cursor badge
-    if (doorsSec && canHover && badge) {
-      doorsSec.addEventListener('pointermove', e => {
-        badge.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
-      }, { passive: true });
-
-      doorsSec.querySelectorAll('.doorway').forEach(w => {
-        w.addEventListener('pointerenter', () => badge.classList.add('on'));
-        w.addEventListener('pointerleave', () => badge.classList.remove('on'));
-      });
-    }
-
-    // Door Click Handlers (wall doors + footer Expertise buttons)
-    allDoorTriggers.forEach(doorBtn => {
-      doorBtn.addEventListener('click', () => {
-        const category = doorBtn.dataset.door;
-        const unit = doorBtn.closest('.unit');
-
-        if (unit) {
-          unit.classList.add('opened');
-          setTimeout(() => unit.classList.remove('opened'), 1400);
-        }
-
-        const targetSection = document.getElementById('projects');
-        if (targetSection) {
-          targetSection.scrollIntoView({ behavior: isReduced ? 'instant' : 'smooth' });
-        }
-
-        const filterBtn = document.querySelector(`.filter-btn[data-filter="${category}"]`);
-        if (filterBtn) {
-          filterBtn.click();
-        }
-      });
-    });
-  })();
-
-  /* ==========================================================================
-     7. PROJECTS STACKING DECK & CATEGORY FILTERING
+     5. PROJECT CATEGORY FILTER
      ========================================================================== */
   (function initProjectsFilter() {
     const filterBtns = document.querySelectorAll('.filter-btn');
-    const cards = document.querySelectorAll('#projectStack .card');
+    const items = document.querySelectorAll('#projectList .proj');
 
     filterBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         filterBtns.forEach(b => {
-          b.classList.remove('active');
-          b.setAttribute('aria-selected', 'false');
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', String(active));
         });
-        btn.classList.add('active');
-        btn.setAttribute('aria-selected', 'true');
-
         const filter = btn.dataset.filter;
-        let visibleIdx = 0;
-        cards.forEach(card => {
-          const cats = card.dataset.category || '';
-          if (filter === 'all' || cats.includes(filter)) {
-            card.style.display = 'block';
-            card.style.opacity = '1';
-            card.style.transform = 'none';
-            card.style.setProperty('--i', String(visibleIdx++));
-          } else {
-            card.style.display = 'none';
-          }
+        items.forEach(item => {
+          const cats = (item.dataset.category || '').split(/\s+/);
+          item.hidden = !(filter === 'all' || cats.includes(filter));
         });
       });
     });
   })();
 
   /* ==========================================================================
-     8. "MY STORY" 3D CANVAS CLOCK TUNNEL & MECHANICAL YEAR TICKER
+     6. DOORS (Phase 3 filter jump — upgraded to walk-in rooms in Phase 4)
+     ========================================================================== */
+  document.querySelectorAll('[data-door]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.door;
+      const unit = btn.closest('.unit');
+      if (unit && !isReduced) {
+        unit.classList.add('opened');
+        setTimeout(() => unit.classList.remove('opened'), 1100);
+      }
+      const target = document.getElementById('projects');
+      if (target) target.scrollIntoView({ behavior: isReduced ? 'instant' : 'smooth' });
+      const filterBtn = document.querySelector(`.filter-btn[data-filter="${cat}"]`);
+      if (filterBtn) filterBtn.click();
+    });
+  });
+
+  /* ==========================================================================
+     7. EXPERIENCE TIMELINE (2024 → 2027) & SINGLE-LOOP CANVAS TUNNEL
      ========================================================================== */
   (function initStory() {
     const storySec = document.getElementById('about');
@@ -645,150 +547,121 @@
     if (!storySec || !cv) return;
 
     const ctx = cv.getContext('2d');
-    const dg0 = document.getElementById('dg0');
-    const dg1 = document.getElementById('dg1');
-    const dg2 = document.getElementById('dg2');
-    const dg3 = document.getElementById('dg3');
+    const digits = ['dg0', 'dg1', 'dg2', 'dg3'].map(id => document.getElementById(id));
     const storyWhen = document.getElementById('storyWhen');
     const storyCount = document.getElementById('storyCount');
     const storyBar = document.getElementById('storyBar');
-    const chapters = storySec.querySelectorAll('.ch');
+    const chapters = Array.from(storySec.querySelectorAll('.ch'));
 
     let W = 0, H = 0, dpr = 1;
+    let tTime = 0, rafId = 0, visible = false;
+
     function resizeCanvas() {
       dpr = Math.min(2, window.devicePixelRatio || 1);
       W = cv.clientWidth;
       H = cv.clientHeight;
-      cv.width = W * dpr;
-      cv.height = H * dpr;
-      drawTunnelFrame();
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      drawFrame();
     }
 
-    // Canvas Clock Tunnel — single RAF loop, paused when offscreen or hidden
-    const RINGS = 12, GAP = 280, FOCAL = 480, R = 440;
-    let tTime = 0;
-    let tunnelRafId = 0;
-    let tunnelVisible = false;
-
-    function drawTunnelFrame() {
+    function drawFrame() {
       if (!W || !H) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-
       const isDark = root.dataset.mode === 'dark';
-      const strokeColor = isDark ? 'rgba(237, 232, 227, 0.12)' : 'rgba(26, 24, 24, 0.08)';
-      const cx = W * 0.5;
-      const cy = H * 0.55;
+      ctx.strokeStyle = isDark ? 'rgba(240, 235, 229, 0.14)' : 'rgba(24, 22, 21, 0.08)';
+      ctx.lineWidth = 1.1;
 
-      const scrollFraction = Math.max(0, Math.min(1, (window.scrollY - storySec.offsetTop + 400) / (storySec.offsetHeight || 1)));
-      const camZ = scrollFraction * 800 + tTime * 20;
-
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = strokeColor;
+      const cx = W * 0.5, cy = H * 0.55;
+      const RINGS = 10, GAP = 260, FOCAL = 460, R = 420;
+      const scrollFraction = Math.max(0, Math.min(1, (window.scrollY - storySec.offsetTop + 300) / (storySec.offsetHeight || 1)));
+      const camZ = scrollFraction * 720 + tTime * 18;
 
       for (let i = 0; i < RINGS; i++) {
-        const z = ((i * GAP - camZ) % (RINGS * GAP) + (RINGS * GAP)) % (RINGS * GAP) + 50;
-        const s = FOCAL / z;
-        const rr = R * s;
+        const z = ((i * GAP - camZ) % (RINGS * GAP) + (RINGS * GAP)) % (RINGS * GAP) + 60;
+        const rr = R * (FOCAL / z);
         if (rr > 0 && rr < Math.max(W, H) * 2) {
           ctx.beginPath();
           ctx.arc(cx, cy, rr, 0, Math.PI * 2);
           ctx.stroke();
-
-          for (let a = 0; a < 12; a++) {
-            const angle = (a / 12) * Math.PI * 2 - tTime * 0.2;
-            const x1 = cx + Math.cos(angle) * (rr - 4);
-            const y1 = cy + Math.sin(angle) * (rr - 4);
-            const x2 = cx + Math.cos(angle) * rr;
-            const y2 = cy + Math.sin(angle) * rr;
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.stroke();
-          }
         }
       }
     }
 
-    function tunnelLoop() {
-      tunnelRafId = 0;
-      if (!tunnelVisible || document.hidden || isReduced) return;
+    function loop() {
+      rafId = 0;
+      if (!visible || document.hidden || isReduced) return;
       tTime += 0.008;
-      drawTunnelFrame();
-      tunnelRafId = requestAnimationFrame(tunnelLoop);
+      drawFrame();
+      rafId = requestAnimationFrame(loop);
     }
 
-    function startTunnel() {
-      if (isReduced) {
-        drawTunnelFrame();
-        return;
-      }
-      if (!tunnelRafId && tunnelVisible && !document.hidden) {
-        tunnelRafId = requestAnimationFrame(tunnelLoop);
-      }
+    function start() {
+      if (isReduced) { drawFrame(); return; }
+      if (!rafId && visible && !document.hidden) rafId = requestAnimationFrame(loop);
     }
 
-    function stopTunnel() {
-      if (tunnelRafId) {
-        cancelAnimationFrame(tunnelRafId);
-        tunnelRafId = 0;
-      }
+    function stop() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     }
 
-    window.__redrawTunnel = drawTunnelFrame;
+    redrawTunnel = drawFrame;
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resizeCanvas, 120);
+    });
 
     if ('IntersectionObserver' in window) {
-      const storyObs = new IntersectionObserver(entries => {
-        tunnelVisible = entries.some(e => e.isIntersecting);
-        if (tunnelVisible) startTunnel();
-        else stopTunnel();
-      }, { rootMargin: '120px 0px' });
-      storyObs.observe(storySec);
+      new IntersectionObserver(entries => {
+        visible = entries.some(e => e.isIntersecting);
+        if (visible) start();
+        else stop();
+      }, { rootMargin: '120px 0px' }).observe(storySec);
     } else {
-      tunnelVisible = true;
-      startTunnel();
+      visible = true;
+      start();
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stopTunnel();
-      else if (tunnelVisible) startTunnel();
+      if (document.hidden) stop();
+      else if (visible) start();
     });
 
-    // Rolling Year Ticker Scroll Observer
-    function setYearDigits(yearStr) {
-      const digits = String(yearStr || '').padStart(4, '0').split('');
-      if (dg0) dg0.style.setProperty('--d', digits[0]);
-      if (dg1) dg1.style.setProperty('--d', digits[1]);
-      if (dg2) dg2.style.setProperty('--d', digits[2]);
-      if (dg3) dg3.style.setProperty('--d', digits[3]);
+    function setYear(yearStr) {
+      const chars = String(yearStr || '2024').padStart(4, '0').split('');
+      digits.forEach((el, i) => { if (el) el.style.setProperty('--d', chars[i]); });
     }
 
+    let currentIdx = -1;
     function applyChapter(idx) {
+      if (idx === currentIdx || !chapters[idx]) return;
+      currentIdx = idx;
       const ch = chapters[idx];
-      if (!ch) return;
-      chapters.forEach(c => c.classList.remove('on'));
-      ch.classList.add('on');
-
-      if (ch.dataset.y) setYearDigits(ch.dataset.y);
+      chapters.forEach((c, i) => c.classList.toggle('on', i === idx));
+      setYear(ch.dataset.y);
       if (storyWhen && ch.dataset.when) storyWhen.textContent = ch.dataset.when;
       if (storyCount) storyCount.textContent = String(idx + 1).padStart(2, '0');
-      if (storyBar) storyBar.style.width = ((idx + 1) / chapters.length * 100) + '%';
+      if (storyBar) storyBar.style.width = `${((idx + 1) / chapters.length) * 100}%`;
     }
 
-    function checkActiveChapter() {
+    let scrollTick = false;
+    function checkChapter() {
+      scrollTick = false;
       if (!chapters.length) return;
       const mid = window.innerHeight * 0.5;
       let activeIdx = 0;
       let bestDist = Infinity;
       chapters.forEach((ch, idx) => {
-        const rect = ch.getBoundingClientRect();
-        if (rect.top <= mid && rect.bottom >= mid) {
+        const r = ch.getBoundingClientRect();
+        if (r.top <= mid && r.bottom >= mid) {
           activeIdx = idx;
           bestDist = -1;
         } else if (bestDist >= 0) {
-          const dist = Math.min(Math.abs(rect.top - mid), Math.abs(rect.bottom - mid));
+          const dist = Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
           if (dist < bestDist) {
             bestDist = dist;
             activeIdx = idx;
@@ -796,126 +669,214 @@
         }
       });
       applyChapter(activeIdx);
+      if (visible && isReduced) drawFrame();
     }
 
-    // Initialize immediately so year never reads 0000
+    function onScroll() {
+      if (!scrollTick) {
+        scrollTick = true;
+        requestAnimationFrame(checkChapter);
+      }
+    }
+
     applyChapter(0);
-    window.addEventListener('scroll', checkActiveChapter, { passive: true });
-    checkActiveChapter();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
   })();
 
   /* ==========================================================================
-     9. SHARED OVERLAY SCROLL LOCK & 3D HOLOGRAPHIC ABILITY CARD MODAL (#holo)
+     8. SHARED DIALOG ACCESSIBILITY (inert, scroll lock, focus trap, restore)
      ========================================================================== */
-  function syncBodyScroll() {
-    const anyOpen = ['holo', 'modal', 'navm'].some(id => {
+  const bgRegions = ['header', 'main', 'contact'].map(id => document.getElementById(id)).filter(Boolean);
+  const dialogIds = ['holo', 'modal', 'navm'];
+  const returnFocusMap = new Map();
+
+  function syncOverlayState() {
+    const anyOpen = dialogIds.some(id => {
       const el = document.getElementById(id);
       return el && el.classList.contains('active');
     });
     document.body.style.overflow = anyOpen ? 'hidden' : '';
+    bgRegions.forEach(r => { r.inert = anyOpen; });
+    const menuBtn = document.getElementById('menuBtn');
+    const navm = document.getElementById('navm');
+    if (menuBtn && navm) menuBtn.setAttribute('aria-expanded', String(navm.classList.contains('active')));
   }
 
-  let closeHoloModal = null;
+  function getFocusable(container) {
+    return Array.from(container.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter(el => el.offsetParent !== null);
+  }
 
-  (function initAbilityCard() {
-    const holo = document.getElementById('holo');
-    const holoOpen = document.getElementById('holoOpen');
-    const holoClose = document.getElementById('holoClose');
-    const hc = document.getElementById('hc');
-    const fig = document.getElementById('fig');
+  function trapFocus(e, container) {
+    if (e.key !== 'Tab') return;
+    const items = getFocusable(container);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
 
-    if (!holo || !hc) return;
+  function makeDialog(id, closeBtnId, onOpenFocusSelector) {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    const closeBtn = closeBtnId ? document.getElementById(closeBtnId) : null;
+    let timer = null;
 
-    let closeTimer = null;
-
-    function openCard() {
-      clearTimeout(closeTimer);
-      holo.hidden = false;
+    function open(trigger) {
+      clearTimeout(timer);
+      if (trigger) returnFocusMap.set(id, trigger);
+      else if (document.activeElement instanceof HTMLElement) returnFocusMap.set(id, document.activeElement);
+      el.hidden = false;
       requestAnimationFrame(() => {
-        holo.classList.add('active');
-        syncBodyScroll();
+        el.classList.add('active');
+        syncOverlayState();
+        const target = (onOpenFocusSelector && el.querySelector(onOpenFocusSelector)) || closeBtn || getFocusable(el)[0];
+        if (target) target.focus({ preventScroll: true });
       });
     }
 
-    function closeCard() {
-      if (holo.hidden && !holo.classList.contains('active')) return;
-      clearTimeout(closeTimer);
-      holo.classList.remove('active');
-      syncBodyScroll();
-      closeTimer = setTimeout(() => {
-        holo.hidden = true;
-        syncBodyScroll();
-      }, 350);
+    function close(restoreFocus = true) {
+      if (el.hidden && !el.classList.contains('active')) return;
+      clearTimeout(timer);
+      el.classList.remove('active');
+      syncOverlayState();
+      timer = setTimeout(() => {
+        el.hidden = true;
+        syncOverlayState();
+        if (restoreFocus) {
+          const opener = returnFocusMap.get(id);
+          returnFocusMap.delete(id);
+          if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+        }
+      }, isReduced ? 20 : 260);
     }
-    closeHoloModal = closeCard;
 
-    if (holoOpen) holoOpen.addEventListener('click', e => { e.stopPropagation(); openCard(); });
-    if (fig) fig.addEventListener('click', e => { if (!e.target.closest('#holoOpen')) openCard(); });
-    if (holoClose) holoClose.addEventListener('click', closeCard);
+    if (closeBtn) closeBtn.addEventListener('click', () => close(true));
+    el.addEventListener('keydown', e => trapFocus(e, el));
+    return { el, open, close };
+  }
 
-    holo.addEventListener('click', e => {
-      if (e.target === holo) closeCard();
+  const holoDlg = makeDialog('holo', 'holoClose', '#hc');
+  const modalDlg = makeDialog('modal', 'modalClose', '#contactName');
+  const navmDlg = makeDialog('navm', 'navmClose', '.navm__nav button');
+
+  // Profile card interactions
+  if (holoDlg) {
+    const holoOpen = document.getElementById('holoOpen');
+    const hc = document.getElementById('hc');
+    if (holoOpen) holoOpen.addEventListener('click', () => holoDlg.open(holoOpen));
+    holoDlg.el.addEventListener('click', e => {
+      if (e.target === holoDlg.el) holoDlg.close(true);
     });
-
-    // Tap or space to flip (reset tilt vars so .flipped always rotates cleanly)
-    hc.addEventListener('click', () => {
-      hc.style.setProperty('--rx', '0deg');
-      hc.style.setProperty('--ry', '0deg');
-      hc.classList.toggle('flipped');
-    });
-    hc.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
+    if (hc) {
+      const toggleFlip = () => {
         hc.style.setProperty('--rx', '0deg');
         hc.style.setProperty('--ry', '0deg');
         hc.classList.toggle('flipped');
+      };
+      hc.addEventListener('click', toggleFlip);
+      hc.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleFlip(); }
+      });
+      const wrap = holoDlg.el.querySelector('.holo__card-wrap');
+      if (wrap) {
+        wrap.addEventListener('pointermove', e => {
+          if (isReduced || hc.classList.contains('flipped')) return;
+          const r = wrap.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          hc.style.setProperty('--rx', `${(-y * 16).toFixed(2)}deg`);
+          hc.style.setProperty('--ry', `${(x * 16).toFixed(2)}deg`);
+        });
+        wrap.addEventListener('pointerleave', () => {
+          hc.style.setProperty('--rx', '0deg');
+          hc.style.setProperty('--ry', '0deg');
+        });
       }
+    }
+  }
+
+  // Contact modal interactions
+  if (modalDlg) {
+    document.querySelectorAll('[data-contact]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const fromNavm = btn.closest('#navm');
+        if (fromNavm && navmDlg) navmDlg.close(false);
+        modalDlg.open(fromNavm ? document.getElementById('menuBtn') : btn);
+      });
+    });
+    modalDlg.el.addEventListener('click', e => {
+      if (e.target === modalDlg.el) modalDlg.close(true);
     });
 
-    // 3D perspective mouse tilt via CSS custom properties
-    const cardWrap = holo.querySelector('.holo__card-wrap');
-    if (cardWrap) {
-      cardWrap.addEventListener('pointermove', e => {
-        if (hc.classList.contains('flipped')) return;
-        const r = cardWrap.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        hc.style.setProperty('--rx', `${(-y * 22).toFixed(2)}deg`);
-        hc.style.setProperty('--ry', `${(x * 22).toFixed(2)}deg`);
-      });
+    const form = document.getElementById('contactForm');
+    const status = document.getElementById('formStatus');
+    if (form) {
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('contactName')?.value.trim();
+        const email = document.getElementById('contactEmail')?.value.trim();
+        const service = document.getElementById('contactService')?.value || 'Inquiry';
+        const message = document.getElementById('contactMessage')?.value.trim();
 
-      cardWrap.addEventListener('pointerleave', () => {
-        hc.style.setProperty('--rx', '0deg');
-        hc.style.setProperty('--ry', '0deg');
+        if (!name || !email || !message) {
+          if (status) { status.textContent = 'Please fill out all required fields.'; status.className = 'form-status error'; }
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          if (status) { status.textContent = 'Please enter a valid email address.'; status.className = 'form-status error'; }
+          return;
+        }
+        if (status) { status.textContent = 'Opening your email client...'; status.className = 'form-status success'; }
+
+        const subject = encodeURIComponent(`Project Inquiry (${service}) from ${name}`);
+        const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nFocus: ${service}\n\nMessage:\n${message}`);
+        form.reset();
+        setTimeout(() => {
+          window.location.href = `mailto:yuvanharshaj@gmail.com?subject=${subject}&body=${body}`;
+          setTimeout(() => modalDlg.close(true), 900);
+        }, 350);
       });
     }
+  }
 
-    // Gyroscope tilt on mobile
-    window.addEventListener('deviceorientation', e => {
-      if (holo.hidden || hc.classList.contains('flipped')) return;
-      if (e.gamma != null && e.beta != null) {
-        const rotY = Math.max(-20, Math.min(20, e.gamma / 1.5));
-        const rotX = Math.max(-20, Math.min(20, (e.beta - 45) / 1.5));
-        hc.style.setProperty('--rx', `${(-rotX).toFixed(2)}deg`);
-        hc.style.setProperty('--ry', `${rotY.toFixed(2)}deg`);
-      }
+  // Mobile nav drawer
+  if (navmDlg) {
+    const menuBtn = document.getElementById('menuBtn');
+    if (menuBtn) menuBtn.addEventListener('click', () => navmDlg.open(menuBtn));
+    navmDlg.el.querySelectorAll('[data-go]').forEach(el => {
+      el.addEventListener('click', () => navmDlg.close(false));
     });
-  })();
+  }
+
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (modalDlg && modalDlg.el.classList.contains('active')) modalDlg.close(true);
+    if (navmDlg && navmDlg.el.classList.contains('active')) navmDlg.close(true);
+    if (holoDlg && holoDlg.el.classList.contains('active')) holoDlg.close(true);
+  });
 
   /* ==========================================================================
-     10. COPY EMAIL PILL WITH INSTANT TOAST
+     9. COPY EMAIL WITH SAFE FALLBACK
      ========================================================================== */
   (function initCopyEmail() {
     const btn = document.getElementById('copyEmailBtn');
     const tip = document.getElementById('copyTip');
     if (!btn || !tip) return;
+    let timer = null;
 
-    let tipTimer = null;
-    function showToast(msg) {
+    function notify(msg) {
       tip.textContent = msg;
       tip.classList.add('active');
-      clearTimeout(tipTimer);
-      tipTimer = setTimeout(() => tip.classList.remove('active'), 2200);
+      clearTimeout(timer);
+      timer = setTimeout(() => tip.classList.remove('active'), 2200);
     }
 
     function fallbackCopy(text) {
@@ -929,14 +890,14 @@
       let ok = false;
       try { ok = document.execCommand('copy'); } catch (_) {}
       ta.remove();
-      showToast(ok ? 'Copied to clipboard!' : 'Select email to copy');
+      notify(ok ? 'Copied!' : 'Copy manually: ' + text);
     }
 
     btn.addEventListener('click', () => {
       const email = 'yuvanharshaj@gmail.com';
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(email)
-          .then(() => showToast('Copied to clipboard!'))
+          .then(() => notify('Copied!'))
           .catch(() => fallbackCopy(email));
       } else {
         fallbackCopy(email);
@@ -945,239 +906,54 @@
   })();
 
   /* ==========================================================================
-     11. CONTACT INQUIRY MODAL & MOBILE DRAWER
-     ========================================================================== */
-  (function initModals() {
-    const modal = document.getElementById('modal');
-    const modalClose = document.getElementById('modalClose');
-    const contactBtns = document.querySelectorAll('[data-contact]');
-    const contactForm = document.getElementById('contactForm');
-    const formStatus = document.getElementById('formStatus');
-    const navm = document.getElementById('navm');
-    const menuBtn = document.getElementById('menuBtn');
-    const navmClose = document.getElementById('navmClose');
-
-    let modalCloseTimer = null;
-    let navmCloseTimer = null;
-
-    function openModal() {
-      if (!modal) return;
-      clearTimeout(modalCloseTimer);
-      modal.hidden = false;
-      requestAnimationFrame(() => {
-        modal.classList.add('active');
-        syncBodyScroll();
-      });
-    }
-
-    function closeModal() {
-      if (!modal || (modal.hidden && !modal.classList.contains('active'))) return;
-      clearTimeout(modalCloseTimer);
-      modal.classList.remove('active');
-      syncBodyScroll();
-      modalCloseTimer = setTimeout(() => {
-        modal.hidden = true;
-        syncBodyScroll();
-      }, 300);
-    }
-
-    contactBtns.forEach(btn => btn.addEventListener('click', openModal));
-    if (modalClose) modalClose.addEventListener('click', closeModal);
-    if (modal) {
-      modal.addEventListener('click', e => {
-        if (e.target === modal) closeModal();
-      });
-    }
-
-    if (contactForm) {
-      contactForm.addEventListener('submit', e => {
-        e.preventDefault();
-        const name = document.getElementById('contactName')?.value.trim();
-        const email = document.getElementById('contactEmail')?.value.trim();
-        const service = document.getElementById('contactService')?.value || 'General Inquiry';
-        const message = document.getElementById('contactMessage')?.value.trim();
-
-        if (!name || !email || !message) {
-          if (formStatus) {
-            formStatus.textContent = 'Please fill out all required fields.';
-            formStatus.className = 'form-status error';
-          }
-          return;
-        }
-
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          if (formStatus) {
-            formStatus.textContent = 'Please enter a valid email address.';
-            formStatus.className = 'form-status error';
-          }
-          return;
-        }
-
-        if (formStatus) {
-          formStatus.textContent = 'Opening your email client...';
-          formStatus.className = 'form-status success';
-        }
-
-        const subject = encodeURIComponent(`Project Inquiry (${service}) from ${name}`);
-        const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nFocus: ${service}\n\nMessage:\n${message}`);
-        contactForm.reset();
-        setTimeout(() => {
-          window.location.href = `mailto:yuvanharshaj@gmail.com?subject=${subject}&body=${body}`;
-          setTimeout(closeModal, 1200);
-        }, 500);
-      });
-    }
-
-    function openNavm() {
-      if (!navm) return;
-      clearTimeout(navmCloseTimer);
-      navm.hidden = false;
-      requestAnimationFrame(() => {
-        navm.classList.add('active');
-        syncBodyScroll();
-      });
-    }
-
-    function closeNavm() {
-      if (!navm || (navm.hidden && !navm.classList.contains('active'))) return;
-      clearTimeout(navmCloseTimer);
-      navm.classList.remove('active');
-      syncBodyScroll();
-      navmCloseTimer = setTimeout(() => {
-        navm.hidden = true;
-        syncBodyScroll();
-      }, 300);
-    }
-
-    if (menuBtn) menuBtn.addEventListener('click', openNavm);
-    if (navmClose) navmClose.addEventListener('click', closeNavm);
-
-    if (navm) {
-      navm.querySelectorAll('button, a').forEach(el => {
-        el.addEventListener('click', () => {
-          if (el !== navmClose) closeNavm();
-        });
-      });
-    }
-
-    // Global ESC key listener to close modals
-    window.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        closeModal();
-        closeNavm();
-        if (closeHoloModal) closeHoloModal();
-      }
-    });
-  })();
-
-  /* ==========================================================================
-     12. FULLSCREEN SHORTCUT [F]
-     ========================================================================== */
-  (function initFullscreen() {
-    const fsToggle = document.getElementById('fsToggle');
-
-    function toggleFS() {
-      const doc = document;
-      if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
-        const el = doc.documentElement;
-        if (el.requestFullscreen) el.requestFullscreen();
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      } else {
-        if (doc.exitFullscreen) doc.exitFullscreen();
-        else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
-      }
-    }
-
-    if (fsToggle) fsToggle.addEventListener('click', toggleFS);
-
-    window.addEventListener('keydown', e => {
-      const isInput = e.target && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
-      if (isInput) return;
-      if (e.key === 'f' || e.key === 'F') {
-        if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-          e.preventDefault();
-          toggleFS();
-        }
-      }
-    });
-  })();
-
-  /* ==========================================================================
-     13. SMOOTH NAVIGATION SCROLL JUMP (data-go) & ACTIVE SCROLL SPY
+     10. NAVIGATION JUMP & ACTIVE SCROLL SPY
      ========================================================================== */
   document.querySelectorAll('[data-go]').forEach(btn => {
     btn.addEventListener('click', e => {
       e.preventDefault();
-      const targetId = btn.dataset.go;
-      const target = document.getElementById(targetId);
-      if (target) {
-        target.scrollIntoView({ behavior: isReduced ? 'instant' : 'smooth' });
-      }
+      const target = document.getElementById(btn.dataset.go);
+      if (target) target.scrollIntoView({ behavior: isReduced ? 'instant' : 'smooth' });
     });
   });
 
-  // Active nav state synced on scroll (measured via rAF-throttled scroll handler)
   (function initScrollSpy() {
     const navBtns = document.querySelectorAll('.nav [data-go], .navm__nav [data-go]');
-    const sections = ['home', 'works', 'projects', 'about', 'skills', 'contact']
+    const sections = ['home', 'projects', 'works', 'about', 'skills', 'contact']
       .map(id => document.getElementById(id))
       .filter(Boolean);
+    if (!sections.length) return;
 
     function setActive(id) {
       navBtns.forEach(btn => {
-        const isActive = btn.dataset.go === id;
-        btn.classList.toggle('active', isActive);
-        if (isActive) btn.setAttribute('aria-current', 'location');
+        const active = btn.dataset.go === id;
+        btn.classList.toggle('active', active);
+        if (active) btn.setAttribute('aria-current', 'location');
         else btn.removeAttribute('aria-current');
       });
     }
 
-    if (!sections.length) return;
     let ticking = false;
-
     function updateActive() {
       ticking = false;
       const vh = window.innerHeight;
       const probe = vh * 0.35;
       let bestId = sections[0].id;
-      let bestVisible = -1;
-
+      let bestVis = -1;
       for (const sec of sections) {
         const r = sec.getBoundingClientRect();
-        if (r.top <= probe && r.bottom >= probe) {
-          bestId = sec.id;
-          break;
-        }
+        if (r.top <= probe && r.bottom >= probe) { bestId = sec.id; break; }
         const vis = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
-        if (vis > bestVisible) {
-          bestVisible = vis;
-          bestId = sec.id;
-        }
+        if (vis > bestVis) { bestVis = vis; bestId = sec.id; }
       }
       setActive(bestId);
     }
 
-    function onScrollOrResize() {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(updateActive);
-      }
+    function onScroll() {
+      if (!ticking) { ticking = true; requestAnimationFrame(updateActive); }
     }
 
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     updateActive();
   })();
-
-  // Sticky header active state on scroll
-  const header = document.getElementById('header');
-  window.addEventListener('scroll', () => {
-    if (!header) return;
-    if (window.scrollY > 40) {
-      header.classList.add('scrolled');
-    } else {
-      header.classList.remove('scrolled');
-    }
-  }, { passive: true });
-
 })();
