@@ -453,21 +453,6 @@ img, svg, canvas { display: block; max-width: 100%; }
   vertical-align: baseline;
   max-width: 100%;
 }
-@media (max-width: 479px) {
-  .ctas {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-2);
-  }
-  .ctas .btn--primary {
-    grid-column: 1 / -1;
-  }
-  .ctas .btn {
-    width: 100%;
-    padding: 0.7rem 0.65rem;
-    font-size: 0.8125rem;
-  }
-}
 .cal__sizer,
 .cal__word {
   grid-area: 1 / 1;
@@ -490,6 +475,15 @@ img, svg, canvas { display: block; max-width: 100%; }
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--space-2);
+}
+@media (max-width: 479px) {
+  .ctas {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ctas .btn {
+    width: 100%;
+  }
 }
 .hero__spot {
   font-size: var(--text-sm);
