@@ -783,16 +783,15 @@
       }
     }
 
-    function getWalkTransform(rect) {
+    function getDoorBloom(rect) {
       const vw = Math.max(1, window.innerWidth);
       const vh = Math.max(1, window.innerHeight);
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
-      const dx = vw / 2 - cx;
-      const dy = vh / 2 - cy;
-      // Scale until the real doorway opening completely surrounds the viewport
-      const targetScale = Math.max((vw / rect.width) * 1.24, (vh / rect.height) * 1.24, 5.2);
-      return `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0px) scale(${targetScale.toFixed(3)})`;
+      const dx = Math.max(cx, vw - cx);
+      const dy = Math.max(cy, vh - cy);
+      const maxR = Math.ceil(Math.hypot(dx, dy)) + 24;
+      return { cx: cx.toFixed(1), cy: cy.toFixed(1), maxR };
     }
 
     function resetMainCamera() {
@@ -915,51 +914,61 @@
       }
 
       const rect = getOpeningRect(roomId);
-      if (rect && rect.width > 0 && rect.height > 0 && mainEl && mainEl.animate) {
-        // Walk forward straight through the real open doorway — casing & neighbors rush past screen edges
-        setMainZoomOrigin(rect);
-        mainEl.classList.add('room-walking');
-        const endTransform = getWalkTransform(rect);
+      if (rect && rect.width > 0 && rect.height > 0 && portal.animate) {
+        // Simple, calm transition: room color blooms cleanly out from the open doorway
+        // while the page behind takes a subtle forward breath (no jarring giant zoom)
+        const { cx, cy, maxR } = getDoorBloom(rect);
+        const startClip = `circle(0px at ${cx}px ${cy}px)`;
+        const endClip = `circle(${maxR}px at ${cx}px ${cy}px)`;
         cancelPortalAnim();
 
-        const mainAnim = mainEl.animate(
-          [
-            { transform: 'translate3d(0px, 0px, 0px) scale(1)', offset: 0 },
-            { transform: endTransform, offset: 1 }
-          ],
-          {
-            duration: 780,
-            easing: 'cubic-bezier(0.55, 0.04, 0.28, 1)',
-            fill: 'forwards'
-          }
-        );
-        pendingMainAnim = mainAnim;
+        if (mainEl && mainEl.animate) {
+          setMainZoomOrigin(rect);
+          mainEl.classList.add('room-walking');
+          const mainAnim = mainEl.animate(
+            [
+              { transform: 'scale(1)' },
+              { transform: 'scale(1.045)' }
+            ],
+            {
+              duration: 640,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'forwards'
+            }
+          );
+          pendingMainAnim = mainAnim;
+        }
 
-        // Softly cross-fade into the room's color only after the doorframe sweeps past your eyes
+        portal.style.opacity = '1';
         const veilAnim = portal.animate(
           [
-            { opacity: 0, offset: 0 },
-            { opacity: 0, offset: 0.56 },
-            { opacity: 0.96, offset: 0.9 },
-            { opacity: 1, offset: 1 }
+            { clipPath: startClip, opacity: 1, offset: 0 },
+            { clipPath: endClip, opacity: 1, offset: 1 }
           ],
           {
-            duration: 780,
-            easing: 'ease-out',
+            duration: 640,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             fill: 'forwards'
           }
         );
         pendingAnim = veilAnim;
 
-        try { await Promise.all([mainAnim.finished, veilAnim.finished]); } catch (_) {}
+        try {
+          await Promise.all([
+            veilAnim.finished,
+            pendingMainAnim ? pendingMainAnim.finished : Promise.resolve()
+          ]);
+        } catch (_) {}
+        portal.style.clipPath = endClip;
         portal.style.opacity = '1';
         if (pendingAnim === veilAnim) { veilAnim.cancel(); pendingAnim = null; }
-        if (pendingMainAnim === mainAnim) { mainAnim.cancel(); pendingMainAnim = null; }
+        if (pendingMainAnim) { pendingMainAnim.cancel(); pendingMainAnim = null; }
       }
 
       // If user navigated back/elsewhere during entry, cancel before pushing history
       if (navDuringEnter) {
         portal.style.opacity = '0';
+        portal.style.clipPath = '';
         resetMainCamera();
         if (activeUnit) activeUnit.classList.remove('entering', 'opened');
         setChromeHidden(false);
@@ -975,6 +984,7 @@
       resetMainCamera();
       await wait(60);
       portal.style.opacity = '0';
+      portal.style.clipPath = '';
       if (activeUnit) activeUnit.classList.remove('entering');
     }
 
@@ -1012,57 +1022,67 @@
         return;
       }
 
-      // Show veil seamlessly over room, then fade room content back inside threshold
+      // Reverse: room fades softly, then light bloom contracts cleanly back into the open doorway
       portal.style.opacity = '1';
+      portal.style.clipPath = `circle(150% at 50% 50%)`;
       roomView.classList.remove('active');
       await wait(180);
       roomView.hidden = true;
 
-      // Step backward out through the exact same open doorway
       if (activeUnit) activeUnit.classList.add('opened');
       const rect = getOpeningRect(roomId);
 
-      if (rect && rect.width > 0 && rect.height > 0 && mainEl && mainEl.animate) {
-        setMainZoomOrigin(rect);
-        mainEl.classList.add('room-walking');
-        const startTransform = getWalkTransform(rect);
+      if (rect && rect.width > 0 && rect.height > 0 && portal.animate) {
+        const { cx, cy, maxR } = getDoorBloom(rect);
+        const startClip = `circle(${maxR}px at ${cx}px ${cy}px)`;
+        const endClip = `circle(0px at ${cx}px ${cy}px)`;
         cancelPortalAnim();
 
-        const mainAnim = mainEl.animate(
-          [
-            { transform: startTransform, offset: 0 },
-            { transform: 'translate3d(0px, 0px, 0px) scale(1)', offset: 1 }
-          ],
-          {
-            duration: 720,
-            easing: 'cubic-bezier(0.22, 0.85, 0.32, 1)',
-            fill: 'forwards'
-          }
-        );
-        pendingMainAnim = mainAnim;
+        if (mainEl && mainEl.animate) {
+          setMainZoomOrigin(rect);
+          mainEl.classList.add('room-walking');
+          const mainAnim = mainEl.animate(
+            [
+              { transform: 'scale(1.045)' },
+              { transform: 'scale(1)' }
+            ],
+            {
+              duration: 580,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'forwards'
+            }
+          );
+          pendingMainAnim = mainAnim;
+        }
 
         const veilAnim = portal.animate(
           [
-            { opacity: 1, offset: 0 },
-            { opacity: 0.72, offset: 0.2 },
-            { opacity: 0, offset: 0.56 },
-            { opacity: 0, offset: 1 }
+            { clipPath: startClip, opacity: 1, offset: 0 },
+            { clipPath: endClip, opacity: 0.9, offset: 0.85 },
+            { clipPath: endClip, opacity: 0, offset: 1 }
           ],
           {
-            duration: 720,
-            easing: 'ease-out',
+            duration: 580,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             fill: 'forwards'
           }
         );
         pendingAnim = veilAnim;
 
-        try { await Promise.all([mainAnim.finished, veilAnim.finished]); } catch (_) {}
+        try {
+          await Promise.all([
+            veilAnim.finished,
+            pendingMainAnim ? pendingMainAnim.finished : Promise.resolve()
+          ]);
+        } catch (_) {}
         portal.style.opacity = '0';
+        portal.style.clipPath = '';
         if (pendingAnim === veilAnim) { veilAnim.cancel(); pendingAnim = null; }
-        if (pendingMainAnim === mainAnim) { mainAnim.cancel(); pendingMainAnim = null; }
+        if (pendingMainAnim) { pendingMainAnim.cancel(); pendingMainAnim = null; }
       }
 
       portal.style.opacity = '0';
+      portal.style.clipPath = '';
       resetMainCamera();
 
       // Close the door leaf & handle (~280ms)
