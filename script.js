@@ -498,11 +498,30 @@
   })();
 
   /* ==========================================================================
-     5. PROJECT CATEGORY FILTER
+     5. PROJECT CATEGORY FILTER + GLIDING PILL
      ========================================================================== */
+  function positionGlide(container, glideEl, activeEl) {
+    if (!container || !glideEl || !activeEl || activeEl.offsetParent === null) return;
+    const cr = container.getBoundingClientRect();
+    const ar = activeEl.getBoundingClientRect();
+    glideEl.style.width = `${ar.width}px`;
+    glideEl.style.height = `${ar.height}px`;
+    glideEl.style.transform = `translate3d(${(ar.left - cr.left).toFixed(1)}px, ${(ar.top - cr.top).toFixed(1)}px, 0)`;
+    container.classList.add('has-glide');
+  }
+
+  let syncNavGlide = null;
+
   (function initProjectsFilter() {
+    const filterBar = document.getElementById('filterBar');
+    const filterGlide = document.getElementById('filterGlide');
     const filterBtns = document.querySelectorAll('.filter-btn');
     const items = document.querySelectorAll('#projectList .proj');
+
+    const syncFilterGlide = () => {
+      const active = filterBar ? filterBar.querySelector('.filter-btn.active') : null;
+      positionGlide(filterBar, filterGlide, active);
+    };
 
     filterBtns.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -514,10 +533,17 @@
         const filter = btn.dataset.filter;
         items.forEach(item => {
           const cats = (item.dataset.category || '').split(/\s+/);
-          item.hidden = !(filter === 'all' || cats.includes(filter));
+          const show = filter === 'all' || cats.includes(filter);
+          item.hidden = !show;
+          if (show) item.classList.add('is-revealed');
         });
+        syncFilterGlide();
       });
     });
+
+    window.addEventListener('resize', syncFilterGlide, { passive: true });
+    document.fonts?.ready?.then(syncFilterGlide);
+    requestAnimationFrame(syncFilterGlide);
   })();
 
   /* ==========================================================================
@@ -757,6 +783,8 @@
     function setChromeHidden(hidden) {
       if (cordEl) cordEl.classList.toggle('hidden-for-room', hidden);
       if (headerEl) headerEl.classList.toggle('hidden-for-room', hidden);
+      const progBtn = document.getElementById('progressBtn');
+      if (progBtn) progBtn.classList.toggle('hidden-for-room', hidden);
       [headerEl, mainEl, footerEl].forEach(el => {
         if (el) el.inert = hidden;
       });
@@ -899,8 +927,8 @@
       setChromeHidden(true);
       document.body.style.overflow = 'hidden';
 
-      // Wait briefly for handle turn + door swing + light spill (~360ms)
-      await wait(360);
+      // Wait gently for handle turn + door swing + light spill (~390ms)
+      await wait(390);
 
       if (navDuringEnter) {
         cancelPortalAnim();
@@ -931,8 +959,8 @@
               { transform: 'scale(1.045)' }
             ],
             {
-              duration: 640,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              duration: 760,
+              easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
               fill: 'forwards'
             }
           );
@@ -946,8 +974,8 @@
             { clipPath: endClip, opacity: 1, offset: 1 }
           ],
           {
-            duration: 640,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            duration: 760,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
             fill: 'forwards'
           }
         );
@@ -1047,8 +1075,8 @@
               { transform: 'scale(1)' }
             ],
             {
-              duration: 580,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              duration: 680,
+              easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
               fill: 'forwards'
             }
           );
@@ -1062,8 +1090,8 @@
             { clipPath: endClip, opacity: 0, offset: 1 }
           ],
           {
-            duration: 580,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            duration: 680,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
             fill: 'forwards'
           }
         );
@@ -1536,11 +1564,18 @@
   });
 
   (function initScrollSpy() {
+    const mainNav = document.getElementById('mainNav');
+    const navGlide = document.getElementById('navGlide');
     const navBtns = document.querySelectorAll('.nav [data-go], .navm__nav [data-go]');
     const sections = ['home', 'projects', 'works', 'about', 'skills', 'contact']
       .map(id => document.getElementById(id))
       .filter(Boolean);
     if (!sections.length) return;
+
+    syncNavGlide = () => {
+      const active = mainNav ? mainNav.querySelector('button.active') : null;
+      positionGlide(mainNav, navGlide, active);
+    };
 
     function setActive(id) {
       navBtns.forEach(btn => {
@@ -1549,6 +1584,7 @@
         if (active) btn.setAttribute('aria-current', 'location');
         else btn.removeAttribute('aria-current');
       });
+      syncNavGlide();
     }
 
     let ticking = false;
@@ -1572,7 +1608,92 @@
     }
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', () => { onScroll(); syncNavGlide(); }, { passive: true });
+    document.fonts?.ready?.then(syncNavGlide);
     updateActive();
+  })();
+
+  /* ==========================================================================
+     11. MAGNETIC PRIMARY CTA (fine pointer + respects reduced motion)
+     ========================================================================== */
+  (function initMagneticButton() {
+    const btn = document.getElementById('magneticCta');
+    if (!btn || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const inner = btn.querySelector('.magnetic__inner');
+
+    btn.addEventListener('pointermove', e => {
+      if (isReduced) return;
+      const r = btn.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+      const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      btn.classList.add('is-pulling');
+      btn.style.transform = `translate3d(${(dx * 7).toFixed(2)}px, ${(dy * 5).toFixed(2)}px, 0)`;
+      if (inner) inner.style.transform = `translate3d(${(dx * 3).toFixed(2)}px, ${(dy * 2).toFixed(2)}px, 0)`;
+    });
+
+    btn.addEventListener('pointerleave', () => {
+      btn.classList.remove('is-pulling');
+      btn.style.transform = '';
+      if (inner) inner.style.transform = '';
+    });
+  })();
+
+  /* ==========================================================================
+     12. SMOOTH SCROLL REVEAL (progressive enhancement, respects reduced motion)
+     ========================================================================== */
+  (function initScrollReveal() {
+    const targets = document.querySelectorAll('.proj, .unit, .skill-card, .cert-card');
+    if (!targets.length || isReduced || !('IntersectionObserver' in window)) return;
+
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+    const vh = window.innerHeight;
+    targets.forEach(el => {
+      const r = el.getBoundingClientRect();
+      el.classList.add('reveal-item');
+      if (r.top < vh * 0.96) el.classList.add('is-revealed');
+      else obs.observe(el);
+    });
+  })();
+
+  /* ==========================================================================
+     13. FLOATING SCROLL-PROGRESS / BACK-TO-TOP BUTTON
+     ========================================================================== */
+  (function initProgressButton() {
+    const btn = document.getElementById('progressBtn');
+    const ring = document.getElementById('progressRing');
+    if (!btn || !ring) return;
+
+    const CIRCUMFERENCE = 2 * Math.PI * 21; // matches r="21"
+    ring.style.strokeDasharray = String(CIRCUMFERENCE);
+    ring.style.strokeDashoffset = String(CIRCUMFERENCE);
+
+    let ticking = false;
+    function update() {
+      ticking = false;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      ring.style.strokeDashoffset = (CIRCUMFERENCE * (1 - ratio)).toFixed(2);
+      btn.classList.toggle('is-visible', window.scrollY > 240);
+    }
+
+    function onScroll() {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }
+
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: isReduced ? 'instant' : 'smooth' });
+    });
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
   })();
 })();

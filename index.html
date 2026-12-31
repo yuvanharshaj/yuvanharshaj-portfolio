@@ -51,14 +51,17 @@
       <a href="#home" class="brand" data-go="home">Yuvan Harshaj</a>
 
       <nav class="hdr__nav" aria-label="Primary navigation">
-        <ul class="nav" role="list">
-          <li><button type="button" class="active" data-go="home" aria-current="location">Intro</button></li>
-          <li><button type="button" data-go="projects">Projects</button></li>
-          <li><button type="button" data-go="works">Rooms</button></li>
-          <li><button type="button" data-go="about">Experience</button></li>
-          <li><button type="button" data-go="skills">Skills</button></li>
-          <li><button type="button" data-contact>Contact</button></li>
-        </ul>
+        <div class="nav-wrap" id="mainNav">
+          <span class="nav__glide" id="navGlide" aria-hidden="true"></span>
+          <ul class="nav" role="list">
+            <li><button type="button" class="active" data-go="home" aria-current="location">Intro</button></li>
+            <li><button type="button" data-go="projects">Projects</button></li>
+            <li><button type="button" data-go="works">Rooms</button></li>
+            <li><button type="button" data-go="about">Experience</button></li>
+            <li><button type="button" data-go="skills">Skills</button></li>
+            <li><button type="button" data-contact>Contact</button></li>
+          </ul>
+        </div>
       </nav>
 
       <div class="hdr__right">
@@ -112,9 +115,8 @@
           </p>
 
           <div class="ctas">
-            <a href="#projects" class="btn btn--primary" data-go="projects">
-              <span>View Projects</span>
-              <span aria-hidden="true">↓</span>
+            <a href="#projects" class="btn btn--primary magnetic" id="magneticCta" data-go="projects">
+              <span class="magnetic__inner">View Projects <span aria-hidden="true">↓</span></span>
             </a>
             <button type="button" class="btn btn--outline" data-contact>
               <span>Contact Me</span>
@@ -167,7 +169,8 @@
             Verified against my resume and public GitHub repositories. Problem, what I built, stack, and source link.
           </p>
 
-          <div class="filter-bar" role="group" aria-label="Filter projects by area">
+          <div class="filter-bar" id="filterBar" role="group" aria-label="Filter projects by area">
+            <span class="filter-glide" id="filterGlide" aria-hidden="true"></span>
             <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
             <button type="button" class="filter-btn" data-filter="backend" aria-pressed="false">Backend</button>
             <button type="button" class="filter-btn" data-filter="ai" aria-pressed="false">AI &amp; Data</button>
@@ -902,6 +905,23 @@
       <div class="room-view__projects" id="roomProjects"></div>
     </div>
   </div>
+
+  <!-- ================= SCROLL PROGRESS & BACK TO TOP BUTTON ================= -->
+  <button
+    type="button"
+    class="progress-btn"
+    id="progressBtn"
+    aria-label="Scroll back to top"
+    title="Back to top"
+  >
+    <svg class="progress-btn__ring" viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="progress-btn__track" cx="24" cy="24" r="21" />
+      <circle class="progress-btn__bar" id="progressRing" cx="24" cy="24" r="21" />
+    </svg>
+    <svg class="progress-btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </svg>
+  </button>
 
   <script src="script.js"></script>
 </body>
