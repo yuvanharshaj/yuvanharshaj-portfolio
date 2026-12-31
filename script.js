@@ -84,28 +84,29 @@
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       let offset;
-      if (vw >= 1024) {
+      if (vw >= 1280) {
         offset = 3.2 * 16;
-        L = Math.min(220, Math.max(150, vh * 0.24));
-        EXT_MAX = 56;
+        L = Math.min(210, Math.max(150, vh * 0.23));
+        EXT_MAX = 54;
         thick = 3.4;
         knobS = 1.15;
-        W = 220;
-      } else if (vw >= 640) {
-        offset = 2.5 * 16;
-        L = Math.min(180, Math.max(130, vh * 0.2));
-        EXT_MAX = 48;
-        thick = 3.0;
-        knobS = 1.05;
-        W = 190;
+        W = 200;
+      } else if (vw >= 768) {
+        // Dedicated right-edge gutter clear of clock/Menu & portrait
+        offset = 1.2 * 16;
+        L = 62;
+        EXT_MAX = 38;
+        thick = 2.8;
+        knobS = 0.84;
+        W = 68;
       } else {
         // Dedicated right-edge gutter clear of mobile header & content
-        offset = 1.15 * 16;
-        L = 56;
-        EXT_MAX = 36;
+        offset = 1.0 * 16;
+        L = 52;
+        EXT_MAX = 34;
         thick = 2.6;
-        knobS = 0.78;
-        W = 72;
+        knobS = 0.76;
+        W = 68;
       }
 
       HIDDEN = EXT_MAX + 16;
@@ -423,7 +424,11 @@
     let resizeTimer = null;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(layout, 120);
+      resizeTimer = setTimeout(() => {
+        // Snap particles cleanly to the new anchor right after breakpoint changes
+        pts = [];
+        layout();
+      }, 60);
     });
     layout();
     requestAnimationFrame(cordLoop);
