@@ -99,13 +99,13 @@
         knobS = 1.05;
         W = 190;
       } else {
-        // Keep clear of the mobile header buttons (Menu / Clock)
-        offset = 1.35 * 16;
-        L = 110;
-        EXT_MAX = 42;
-        thick = 2.8;
-        knobS = 0.95;
-        W = 130;
+        // Dedicated right-edge gutter clear of mobile header & content
+        offset = 1.15 * 16;
+        L = 56;
+        EXT_MAX = 36;
+        thick = 2.6;
+        knobS = 0.78;
+        W = 72;
       }
 
       HIDDEN = EXT_MAX + 16;
@@ -521,22 +521,583 @@
   })();
 
   /* ==========================================================================
-     6. DOORS (Phase 3 filter jump — upgraded to walk-in rooms in Phase 4)
+     6. WALK-THROUGH-THE-DOORWAY ROOM EXPERIENCE
      ========================================================================== */
-  document.querySelectorAll('[data-door]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const cat = btn.dataset.door;
-      const unit = btn.closest('.unit');
-      if (unit && !isReduced) {
-        unit.classList.add('opened');
-        setTimeout(() => unit.classList.remove('opened'), 1100);
+  const ROOMS = {
+    backend: {
+      kicker: 'Room 01 · Backend',
+      title: 'Backend',
+      desc: 'Multi-tenant billing services and authenticated REST APIs built with Node.js, Express, and PostgreSQL.',
+      bg: '#22304a',
+      fg: '#F4F1EC',
+      muted: '#C9D3E4',
+      line: 'rgba(244, 241, 236, 0.22)',
+      card: 'rgba(8, 13, 24, 0.3)',
+      projects: [
+        {
+          title: 'Usage Metering & Billing Engine',
+          role: 'FlyRank Backend Capstone · Schema review identified 4 critical issues & produced a fix roadmap',
+          problem: 'Multi-tenant SaaS backends need to track billable usage, enforce subscription quotas, calculate costs, and sync Stripe subscription states.',
+          built: 'Designed and built the billing API using Node.js, Express, Prisma, PostgreSQL, and Stripe test mode. Ran a pre-deployment schema review that identified 4 critical issues — missing idempotency keys, unverified Stripe webhook signatures, Float-based money storage, and incorrect webhook event-type handling — and produced a staged fix roadmap with README documentation.',
+          stack: ['Node.js', 'Express', 'Prisma', 'PostgreSQL', 'Stripe', 'Zod'],
+          repo: 'https://github.com/yuvanharshaj/flyrank-capstone-metering-billing'
+        },
+        {
+          title: 'Task Management REST API',
+          role: 'Backend REST API · JWT-protected CRUD with interactive Swagger docs',
+          problem: 'Task management apps need authenticated user-scoped CRUD endpoints and clear documentation for API consumers.',
+          built: 'Built a REST API using Node.js, Express, PostgreSQL (Docker), and Supabase Auth with sign-up/login, JWT Bearer authorization, protected CRUD operations, and Swagger UI documentation.',
+          stack: ['Node.js', 'Express', 'PostgreSQL', 'Supabase Auth', 'Swagger UI', 'Docker'],
+          repo: 'https://github.com/yuvanharshaj/todo-api'
+        }
+      ]
+    },
+    ai: {
+      kicker: 'Room 02 · AI',
+      title: 'AI',
+      desc: 'Responsible data collection for RAG pipelines, dynamic-programming explainable AI, and semantic image matching.',
+      bg: '#4a3540',
+      fg: '#F4F1EC',
+      muted: '#E0CFD8',
+      line: 'rgba(244, 241, 236, 0.22)',
+      card: 'rgba(20, 10, 15, 0.3)',
+      projects: [
+        {
+          title: 'Compliant Web Scraper (RAG data)',
+          role: 'FlyRank Week 5 · Processes up to 50 pages per run into structured JSON',
+          problem: 'Downstream RAG pipelines need clean, structured catalogue data collected responsibly while respecting site rules.',
+          built: 'Built a modular Node.js scraper for books.toscrape.com that verifies robots.txt before fetching, enforces configurable request delays, retries failed requests, follows pagination, and stores raw HTML separately from cleaned JSON consumed by a Week 6 RAG pipeline.',
+          stack: ['Node.js', 'Axios', 'Cheerio', 'robots-parser', 'dotenv', 'Winston'],
+          repo: 'https://github.com/yuvanharshaj/FlyRank-Week5-Polite-Scraper'
+        },
+        {
+          title: 'Smart Travel Recommendation System',
+          role: 'Academic Team Project · Demonstrated live in an academic viva',
+          problem: 'Travel recommendation tools often hide why an option was suggested.',
+          built: 'Built an explainable-AI engine in Flask and Python using dictionary-based dynamic programming, demonstrated live in an academic viva.',
+          stack: ['Python', 'Flask', 'Dynamic Programming'],
+          repo: null
+        },
+        {
+          title: 'Image Relevance AI System',
+          role: 'FlyRank Capstone · Semantic matching with confidence-based mismatch guard',
+          problem: 'Matching images to blog posts by filename alone causes mismatched visuals.',
+          built: 'Built a JavaScript backend using Ollama\'s llava vision model with Zod schema validation, nomic-embed-text embeddings stored in PostgreSQL via pgvector, Bull queue background jobs (Redis), a mismatch guard, and a review API for approving or rejecting pairings.',
+          stack: ['JavaScript', 'Express', 'PostgreSQL', 'pgvector', 'Bull / Redis', 'Ollama', 'Zod', 'Docker'],
+          repo: 'https://github.com/yuvanharshaj/flyrank-capstone-imagerelevance'
+        }
+      ]
+    },
+    cloud: {
+      kicker: 'Room 03 · Databases',
+      title: 'Databases',
+      desc: 'Relational schema design, billing data review, and full-stack student record management.',
+      bg: '#46513e',
+      fg: '#F4F1EC',
+      muted: '#D6DEC8',
+      line: 'rgba(244, 241, 236, 0.24)',
+      card: 'rgba(18, 24, 14, 0.3)',
+      projects: [
+        {
+          title: 'Usage Metering & Billing Engine',
+          role: 'FlyRank Backend Capstone · Schema review identified 4 critical issues & produced a fix roadmap',
+          problem: 'Multi-tenant SaaS billing requires isolated customer/usage records and accurate money and webhook handling.',
+          built: 'Modeled tenants, customers, subscriptions, usage events, and API keys with Prisma and PostgreSQL. The schema review identified 4 critical pre-deployment issues (missing idempotency keys, unverified Stripe webhook signatures, Float-based money storage, and incorrect webhook event-type handling) and produced a staged fix roadmap.',
+          stack: ['PostgreSQL', 'Prisma', 'Node.js', 'Express', 'Stripe'],
+          repo: 'https://github.com/yuvanharshaj/flyrank-capstone-metering-billing'
+        },
+        {
+          title: 'Student Database Management System',
+          role: 'Academic Team Project · Collaborative MERN stack application',
+          problem: 'Managing student records manually across disconnected files is error-prone.',
+          built: 'Built a full-stack MERN application collaboratively with classmates to store and manage student records.',
+          stack: ['MongoDB', 'Express', 'React', 'Node.js'],
+          repo: null
+        }
+      ]
+    },
+    tools: {
+      kicker: 'Room 04 · Web & Vision',
+      title: 'Web & Vision',
+      desc: 'Python desktop price comparison and real-time OpenCV webcam color identification.',
+      bg: '#8a4421',
+      fg: '#F4F1EC',
+      muted: '#F3D8C8',
+      line: 'rgba(244, 241, 236, 0.24)',
+      card: 'rgba(38, 14, 4, 0.28)',
+      projects: [
+        {
+          title: 'Realtime Price Comparison',
+          role: 'Python Desktop App · Live comparison between Amazon and Flipkart',
+          problem: 'Checking product prices manually across retail sites requires repeated searches.',
+          built: 'Built a Python desktop app using headless Selenium and a dark-themed Tkinter interface to fetch live prices from Amazon and Flipkart, highlight the best deal, and export results to CSV.',
+          stack: ['Python', 'Selenium', 'Tkinter', 'CSV'],
+          repo: 'https://github.com/yuvanharshaj/realtime-price-comparison'
+        },
+        {
+          title: 'Realtime Color Identifier',
+          role: 'Computer Vision · Webcam LAB color space & ΔE2000 matching',
+          problem: 'Raw RGB comparison often disagrees with human color perception.',
+          built: 'Built an OpenCV webcam tool in Python that samples a live region, converts to LAB color space, and matches against a 138-color dataset using the ΔE2000 (CIEDE2000) formula with RGB preview output.',
+          stack: ['Python', 'OpenCV', 'LAB Color Space', 'ΔE2000'],
+          repo: 'https://github.com/yuvanharshaj/Realtime-Color-Identifier'
+        }
+      ]
+    }
+  };
+
+  let roomCtrl = null;
+
+  (function initRoomExperience() {
+    const portal = document.getElementById('portal');
+    const roomView = document.getElementById('roomView');
+    const roomKicker = document.getElementById('roomKicker');
+    const roomTitle = document.getElementById('roomTitle');
+    const roomDesc = document.getElementById('roomDesc');
+    const roomProjects = document.getElementById('roomProjects');
+    const roomExit = document.getElementById('roomExit');
+    const headerEl = document.getElementById('header');
+    const mainEl = document.getElementById('main');
+    const cordEl = document.getElementById('cord');
+    const footerEl = document.getElementById('contact');
+    if (!portal || !roomView || !roomExit || !roomProjects) return;
+
+    // States: 'idle' | 'entering' | 'open' | 'exiting'
+    let state = 'idle';
+    let activeRoomId = null;
+    let activeUnit = null;
+    let openerEl = null;
+    let savedScrollY = 0;
+    let enteredFromFooter = false;
+    let pushedHistory = false;
+    let pendingAnim = null;
+    let navDuringEnter = false;
+    let pendingNavRoom = undefined; // undefined = none, null = outside, string = roomId
+
+    function applyRoomTheme(room) {
+      const vars = {
+        '--room-bg': room.bg,
+        '--room-fg': room.fg,
+        '--room-muted': room.muted,
+        '--room-line': room.line,
+        '--room-card': room.card
+      };
+      Object.entries(vars).forEach(([k, v]) => {
+        portal.style.setProperty(k, v);
+        roomView.style.setProperty(k, v);
+      });
+    }
+
+    function renderRoomContent(room) {
+      roomKicker.textContent = room.kicker;
+      roomTitle.textContent = room.title;
+      roomDesc.textContent = room.desc;
+      roomProjects.replaceChildren();
+
+      room.projects.forEach(p => {
+        const card = document.createElement('article');
+        card.className = 'room-card';
+
+        const h3 = document.createElement('h3');
+        h3.className = 'room-card__title';
+        h3.textContent = p.title;
+
+        const role = document.createElement('p');
+        role.className = 'room-card__role';
+        role.textContent = p.role;
+
+        const dl = document.createElement('dl');
+        dl.className = 'room-card__dl';
+
+        const probWrap = document.createElement('div');
+        const probDt = document.createElement('dt');
+        probDt.textContent = 'Problem';
+        const probDd = document.createElement('dd');
+        probDd.textContent = p.problem;
+        probWrap.append(probDt, probDd);
+
+        const builtWrap = document.createElement('div');
+        const builtDt = document.createElement('dt');
+        builtDt.textContent = 'What I built';
+        const builtDd = document.createElement('dd');
+        builtDd.textContent = p.built;
+        builtWrap.append(builtDt, builtDd);
+
+        dl.append(probWrap, builtWrap);
+
+        const foot = document.createElement('div');
+        foot.className = 'room-card__foot';
+
+        const ul = document.createElement('ul');
+        ul.className = 'tags';
+        ul.setAttribute('role', 'list');
+        p.stack.forEach(item => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          ul.appendChild(li);
+        });
+        foot.appendChild(ul);
+
+        if (p.repo) {
+          const a = document.createElement('a');
+          a.className = 'room-card__link';
+          a.href = p.repo;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = 'GitHub Repo ↗';
+          foot.appendChild(a);
+        }
+
+        card.append(h3, role, dl, foot);
+        roomProjects.appendChild(card);
+      });
+    }
+
+    function setChromeHidden(hidden) {
+      if (cordEl) cordEl.classList.toggle('hidden-for-room', hidden);
+      if (headerEl) headerEl.classList.toggle('hidden-for-room', hidden);
+      [headerEl, mainEl, footerEl].forEach(el => {
+        if (el) el.inert = hidden;
+      });
+    }
+
+    function getOpeningRect(roomId) {
+      const btn = document.querySelector(`.doorway[data-door="${roomId}"]`);
+      const opening = btn ? btn.querySelector('.opening') : null;
+      return opening ? opening.getBoundingClientRect() : null;
+    }
+
+    function getRectTransform(r) {
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      const sx = Math.max(0.01, r.width / vw);
+      const sy = Math.max(0.01, r.height / vh);
+      return `translate3d(${r.left}px, ${r.top}px, 0) scale(${sx}, ${sy})`;
+    }
+
+    function wait(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function cancelPortalAnim() {
+      if (pendingAnim) {
+        try { pendingAnim.cancel(); } catch (_) {}
+        pendingAnim = null;
       }
-      const target = document.getElementById('projects');
-      if (target) target.scrollIntoView({ behavior: isReduced ? 'instant' : 'smooth' });
-      const filterBtn = document.querySelector(`.filter-btn[data-filter="${cat}"]`);
-      if (filterBtn) filterBtn.click();
+    }
+
+    async function waitForDoorVisible(roomId) {
+      const worksSec = document.getElementById('works');
+      if (!worksSec) return;
+      const targetBtn = worksSec.querySelector(`.doorway[data-door="${roomId}"]`);
+      if (!targetBtn) return;
+
+      const r = targetBtn.getBoundingClientRect();
+      const inView = r.top >= 40 && r.bottom <= window.innerHeight - 20;
+      if (inView) return;
+
+      targetBtn.scrollIntoView({ behavior: isReduced ? 'instant' : 'smooth', block: 'center' });
+      if (isReduced) {
+        await wait(20);
+        return;
+      }
+      // Wait up to 480ms for smooth scroll to settle cleanly
+      let lastY = window.scrollY;
+      let stable = 0;
+      const start = performance.now();
+      while (performance.now() - start < 480) {
+        await wait(45);
+        if (Math.abs(window.scrollY - lastY) < 1.5) {
+          stable++;
+          if (stable >= 2) break;
+        } else {
+          stable = 0;
+          lastY = window.scrollY;
+        }
+      }
+    }
+
+    function finishOpen(roomId, shouldPushHistory) {
+      roomView.hidden = false;
+      roomView.scrollTop = 0;
+      roomView.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      setChromeHidden(true);
+
+      if (shouldPushHistory) {
+        history.pushState({ room: roomId }, '', `#room-${roomId}`);
+        pushedHistory = true;
+      }
+
+      state = 'open';
+      requestAnimationFrame(() => roomExit.focus({ preventScroll: true }));
+    }
+
+    function setMainZoomOrigin(rect) {
+      if (!mainEl) return;
+      const mRect = mainEl.getBoundingClientRect();
+      mainEl.style.setProperty('--zoom-ox', `${rect.left + rect.width / 2 - mRect.left}px`);
+      mainEl.style.setProperty('--zoom-oy', `${rect.top + rect.height / 2 - mRect.top}px`);
+    }
+
+    async function enterRoom(roomId, trigger, opts = {}) {
+      const room = ROOMS[roomId];
+      if (!room || state !== 'idle') return;
+      state = 'entering';
+      activeRoomId = roomId;
+      openerEl = trigger || document.querySelector(`.doorway[data-door="${roomId}"]`);
+      savedScrollY = window.scrollY;
+      enteredFromFooter = Boolean(trigger && trigger.closest('#contact'));
+      navDuringEnter = false;
+      pendingNavRoom = undefined;
+
+      applyRoomTheme(room);
+      renderRoomContent(room);
+
+      const wallBtn = document.querySelector(`.doorway[data-door="${roomId}"]`);
+      activeUnit = wallBtn ? wallBtn.closest('.unit') : null;
+
+      // Instant open when refreshing directly onto #room-...
+      if (opts.instant) {
+        if (activeUnit) activeUnit.classList.add('opened');
+        pushedHistory = false;
+        finishOpen(roomId, false);
+        return;
+      }
+
+      if (isReduced) {
+        finishOpen(roomId, !opts.fromPopstate);
+        return;
+      }
+
+      if (enteredFromFooter) {
+        await waitForDoorVisible(roomId);
+      }
+
+      if (navDuringEnter) {
+        activeRoomId = null;
+        state = 'idle';
+        return;
+      }
+
+      if (activeUnit) activeUnit.classList.add('entering', 'opened');
+      setChromeHidden(true);
+      document.body.style.overflow = 'hidden';
+
+      // Wait briefly for handle turn + door swing + light spill (~360ms)
+      await wait(360);
+
+      if (navDuringEnter) {
+        cancelPortalAnim();
+        if (activeUnit) activeUnit.classList.remove('entering', 'opened');
+        if (mainEl) mainEl.classList.remove('room-zooming', 'room-zoom-reset');
+        setChromeHidden(false);
+        document.body.style.overflow = '';
+        activeRoomId = null;
+        state = 'idle';
+        return;
+      }
+
+      const rect = getOpeningRect(roomId);
+      if (rect && rect.width > 0 && rect.height > 0 && portal.animate) {
+        if (mainEl) {
+          setMainZoomOrigin(rect);
+          mainEl.classList.remove('room-zoom-reset');
+          mainEl.classList.add('room-zooming');
+        }
+        portal.style.opacity = '1';
+        portal.style.transform = getRectTransform(rect);
+        cancelPortalAnim();
+        const anim = portal.animate(
+          [
+            { transform: getRectTransform(rect), opacity: 0.94, offset: 0 },
+            { transform: 'translate3d(0px, 0px, 0px) scale(1, 1)', opacity: 1, offset: 1 }
+          ],
+          {
+            duration: 760,
+            easing: 'cubic-bezier(0.32, 0.04, 0.22, 1)',
+            fill: 'forwards'
+          }
+        );
+        pendingAnim = anim;
+        try { await anim.finished; } catch (_) {}
+        portal.style.transform = 'translate3d(0px, 0px, 0px) scale(1, 1)';
+        portal.style.opacity = '1';
+        if (pendingAnim === anim) { anim.cancel(); pendingAnim = null; }
+      }
+
+      // If user navigated back/elsewhere during entry, cancel before pushing history
+      if (navDuringEnter) {
+        portal.style.opacity = '0';
+        portal.style.transform = '';
+        if (mainEl) mainEl.classList.remove('room-zooming', 'room-zoom-reset');
+        if (activeUnit) activeUnit.classList.remove('entering', 'opened');
+        setChromeHidden(false);
+        document.body.style.overflow = '';
+        activeRoomId = null;
+        state = 'idle';
+        const m = location.hash.match(/^#room-(backend|ai|cloud|tools)$/);
+        if (m) enterRoom(m[1], null, { fromPopstate: true });
+        return;
+      }
+
+      finishOpen(roomId, !opts.fromPopstate);
+      await wait(40);
+      portal.style.opacity = '0';
+      portal.style.transform = '';
+      if (mainEl) {
+        mainEl.classList.remove('room-zooming', 'room-zoom-reset');
+      }
+      if (activeUnit) activeUnit.classList.remove('entering');
+    }
+
+    async function exitRoom(opts = {}) {
+      if (state !== 'open' || !activeRoomId) return;
+      // Use browser history so Back button & Exit stay perfectly synchronized
+      if (!opts.fromPopstate && pushedHistory) {
+        pushedHistory = false;
+        history.back();
+        return;
+      }
+
+      state = 'exiting';
+      const roomId = activeRoomId;
+      const prevOpener = openerEl;
+      const restoreY = savedScrollY;
+      const wasFooter = enteredFromFooter;
+
+      if (!opts.fromPopstate && location.hash === `#room-${roomId}`) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+      pushedHistory = false;
+
+      if (isReduced) {
+        roomView.classList.remove('active');
+        await wait(160);
+        roomView.hidden = true;
+        if (activeUnit) activeUnit.classList.remove('opened', 'entering');
+        setChromeHidden(false);
+        document.body.style.overflow = '';
+        if (wasFooter) window.scrollTo({ top: restoreY, behavior: 'instant' });
+        activeRoomId = null;
+        state = 'idle';
+        if (prevOpener && prevOpener.isConnected) prevOpener.focus({ preventScroll: true });
+        return;
+      }
+
+      // Show portal seamlessly over room, then fade room content off
+      portal.style.transform = 'translate3d(0px, 0px, 0px) scale(1, 1)';
+      portal.style.opacity = '1';
+      roomView.classList.remove('active');
+      await wait(180);
+      roomView.hidden = true;
+
+      // Ensure doorway is positioned behind the portal so reverse zoom lands right on it
+      if (activeUnit) activeUnit.classList.add('opened');
+      const rect = getOpeningRect(roomId);
+
+      if (rect && rect.width > 0 && rect.height > 0 && portal.animate) {
+        if (mainEl) {
+          setMainZoomOrigin(rect);
+          mainEl.classList.add('room-zooming');
+          mainEl.offsetHeight; // commit starting scale
+          mainEl.classList.add('room-zoom-reset');
+        }
+        cancelPortalAnim();
+        const anim = portal.animate(
+          [
+            { transform: 'translate3d(0px, 0px, 0px) scale(1, 1)', opacity: 1, offset: 0 },
+            { transform: getRectTransform(rect), opacity: 0.92, offset: 0.82 },
+            { transform: getRectTransform(rect), opacity: 0, offset: 1 }
+          ],
+          {
+            duration: 660,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards'
+          }
+        );
+        pendingAnim = anim;
+        try { await anim.finished; } catch (_) {}
+        portal.style.opacity = '0';
+        portal.style.transform = '';
+        if (pendingAnim === anim) { anim.cancel(); pendingAnim = null; }
+      }
+
+      portal.style.opacity = '0';
+      portal.style.transform = '';
+      if (mainEl) mainEl.classList.remove('room-zooming', 'room-zoom-reset');
+
+      // Close the door leaf & handle (~320ms)
+      if (activeUnit) activeUnit.classList.remove('opened', 'entering');
+      await wait(280);
+
+      setChromeHidden(false);
+      document.body.style.overflow = '';
+
+      if (wasFooter) {
+        window.scrollTo({ top: restoreY, behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: restoreY, behavior: 'instant' });
+      }
+
+      activeRoomId = null;
+      const reconcileRoom = pendingNavRoom;
+      pendingNavRoom = undefined;
+      state = 'idle';
+      if (reconcileRoom) {
+        enterRoom(reconcileRoom, null, { fromPopstate: true });
+        return;
+      }
+      if (prevOpener && prevOpener.isConnected) {
+        prevOpener.focus({ preventScroll: true });
+      }
+    }
+
+    document.querySelectorAll('[data-door]').forEach(btn => {
+      btn.addEventListener('click', () => enterRoom(btn.dataset.door, btn));
     });
-  });
+    roomExit.addEventListener('click', () => exitRoom());
+
+    roomView.addEventListener('keydown', e => {
+      if (state !== 'open') return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        exitRoom();
+        return;
+      }
+      trapFocus(e, roomView);
+    });
+
+    window.addEventListener('popstate', () => {
+      const m = location.hash.match(/^#room-(backend|ai|cloud|tools)$/);
+      if (state === 'entering') {
+        navDuringEnter = true;
+        return;
+      }
+      if (state === 'exiting') {
+        pendingNavRoom = m ? m[1] : null;
+        return;
+      }
+      if (m && state === 'idle') {
+        enterRoom(m[1], null, { fromPopstate: true });
+      } else if (!m && state === 'open') {
+        exitRoom({ fromPopstate: true });
+      }
+    });
+
+    // Safe refresh on a #room-... URL — never leave a blank or locked page
+    const initMatch = location.hash.match(/^#room-(backend|ai|cloud|tools)$/);
+    if (initMatch) {
+      enterRoom(initMatch[1], null, { instant: true });
+    } else if (location.hash.startsWith('#room-')) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+
+    roomCtrl = {
+      isOpen: () => state !== 'idle',
+      exit: () => exitRoom()
+    };
+  })();
 
   /* ==========================================================================
      7. EXPERIENCE TIMELINE (2024 → 2027) & SINGLE-LOOP CANVAS TUNNEL
@@ -695,7 +1256,7 @@
     const anyOpen = dialogIds.some(id => {
       const el = document.getElementById(id);
       return el && el.classList.contains('active');
-    });
+    }) || Boolean(roomCtrl && roomCtrl.isOpen());
     document.body.style.overflow = anyOpen ? 'hidden' : '';
     bgRegions.forEach(r => { r.inert = anyOpen; });
     const menuBtn = document.getElementById('menuBtn');

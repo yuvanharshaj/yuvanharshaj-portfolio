@@ -410,7 +410,7 @@
           <p class="eyebrow">02 · Explore by Room</p>
           <h2 class="section__title" id="doorsTitle">Step behind a door</h2>
           <p class="section__lead">
-            Choose a discipline to filter its projects.
+            Step through a door to enter that room and explore its projects.
           </p>
         </div>
 
@@ -868,6 +868,38 @@
     <div class="navm__bot">
       <span>Bengaluru, India</span>
       <button type="button" data-contact>Contact →</button>
+    </div>
+  </div>
+
+  <!-- ================= WALK-IN DOOR PORTAL & ROOM LAYER (outside header/main/footer) ================= -->
+  <div class="portal" id="portal" aria-hidden="true">
+    <div class="portal__glow"></div>
+  </div>
+
+  <div
+    class="room-view"
+    id="roomView"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="roomTitle"
+    aria-describedby="roomDesc"
+    hidden
+  >
+    <div class="room-view__inner">
+      <div class="room-view__bar">
+        <span class="room-view__kicker" id="roomKicker">Room</span>
+        <button type="button" class="room-view__exit" id="roomExit">
+          <span aria-hidden="true">←</span>
+          <span>Exit room</span>
+        </button>
+      </div>
+
+      <header class="room-view__head">
+        <h2 class="room-view__title" id="roomTitle">Room</h2>
+        <p class="room-view__desc" id="roomDesc"></p>
+      </header>
+
+      <div class="room-view__projects" id="roomProjects"></div>
     </div>
   </div>
 
