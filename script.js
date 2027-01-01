@@ -838,11 +838,129 @@
       });
     }
 
+    const worksSec = document.getElementById('works');
+    let walkRaf = 0;
+    let lastWalk = { X: 0, Y: 0, S: 1 };
+
+    function stopWalk() {
+      if (walkRaf) {
+        cancelAnimationFrame(walkRaf);
+        walkRaf = 0;
+      }
+    }
+
+    function resetDoorsWall() {
+      stopWalk();
+      if (worksSec) {
+        worksSec.style.transform = '';
+        worksSec.style.transformOrigin = '';
+        worksSec.classList.remove('through');
+      }
+    }
+
+    function runWalkThrough(roomId) {
+      const opening = activeUnit?.querySelector('.opening');
+      const doorLeaf = activeUnit?.querySelector('.door');
+      if (!worksSec || !opening || !doorLeaf) return Promise.resolve();
+
+      const r = opening.getBoundingClientRect();
+      const dr = doorLeaf.getBoundingClientRect();
+      const gapL = Math.min(Math.max(dr.right, r.left), r.right - 6);
+      const gw = Math.max(r.right - gapL, 10);
+      const gh = Math.max(r.height, 10);
+      const cx = (gapL + r.right) / 2;
+      const cy = r.top + gh * 0.5;
+      const sr = worksSec.getBoundingClientRect();
+
+      worksSec.style.transformOrigin = `${(cx - sr.left).toFixed(1)}px ${(cy - sr.top).toFixed(1)}px`;
+      worksSec.classList.add('through');
+
+      const tx = window.innerWidth / 2 - cx;
+      const ty = window.innerHeight / 2 - cy;
+      const sEnd = Math.min(28, Math.max(window.innerWidth / gw, window.innerHeight / gh) * 1.15);
+      const easeInOutCubic = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      const duration = 1250;
+      const t0 = performance.now();
+
+      portal.style.setProperty('--portal-x', `${cx.toFixed(1)}px`);
+      portal.style.setProperty('--portal-y', `${cy.toFixed(1)}px`);
+      portal.style.clipPath = 'none';
+      portal.style.opacity = '0';
+
+      return new Promise(resolve => {
+        let handed = false;
+        const step = now => {
+          if (navDuringEnter) {
+            stopWalk();
+            resolve();
+            return;
+          }
+          const p = Math.min(1, (now - t0) / duration);
+          const e = easeInOutCubic(p);
+          const sc = Math.exp(Math.log(sEnd) * e);
+          const f = Math.min(1, e * 1.6); // drift doorway to viewport center early
+          const x = tx * f;
+          const y = ty * f;
+          worksSec.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${sc.toFixed(4)})`;
+          lastWalk = { X: x, Y: y, S: sc };
+
+          // Blend matching room color smoothly during the final crossing
+          const fadeP = Math.max(0, (p - 0.58) / 0.42);
+          portal.style.opacity = (fadeP * fadeP).toFixed(3);
+
+          if (!handed && (sc >= sEnd / 1.15 || p >= 1)) {
+            handed = true;
+            portal.style.opacity = '1';
+            resolve();
+          }
+          if (p < 1) walkRaf = requestAnimationFrame(step);
+          else walkRaf = 0;
+        };
+        walkRaf = requestAnimationFrame(step);
+      });
+    }
+
+    function runWalkBack() {
+      if (!worksSec || !lastWalk || lastWalk.S <= 1.01) {
+        resetDoorsWall();
+        return Promise.resolve();
+      }
+      const { X, Y, S } = lastWalk;
+      const duration = 950;
+      const t0 = performance.now();
+      const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
+
+      return new Promise(resolve => {
+        const step = now => {
+          const p = Math.min(1, (now - t0) / duration);
+          const e = easeOutCubic(p);
+          const sc = Math.exp(Math.log(S) * (1 - e));
+          worksSec.style.transform = `translate(${(X * (1 - e)).toFixed(2)}px, ${(Y * (1 - e)).toFixed(2)}px) scale(${sc.toFixed(4)})`;
+
+          // Fade room veil away right at the start so you see yourself backing out
+          portal.style.opacity = Math.max(0, 1 - p * 2.2).toFixed(3);
+
+          if (p < 1) {
+            walkRaf = requestAnimationFrame(step);
+          } else {
+            resetDoorsWall();
+            portal.style.opacity = '0';
+            resolve();
+          }
+        };
+        walkRaf = requestAnimationFrame(step);
+      });
+    }
+
     function setChromeHidden(hidden) {
       if (cordEl) cordEl.classList.toggle('hidden-for-room', hidden);
       if (headerEl) headerEl.classList.toggle('hidden-for-room', hidden);
       const progBtn = document.getElementById('progressBtn');
       if (progBtn) progBtn.classList.toggle('hidden-for-room', hidden);
+      if (lenis) {
+        if (hidden) lenis.stop();
+        else lenis.start();
+      }
       [headerEl, mainEl, footerEl].forEach(el => {
         if (el) el.inert = hidden;
       });
@@ -986,13 +1104,12 @@
       setChromeHidden(true);
       document.body.style.overflow = 'hidden';
 
-      // Wait gently for sibling dim + handle turn + door swing + light spill (~360ms)
-      await wait(360);
+      // Wait for handle dip + door swing into the room (~420ms)
+      await wait(420);
 
       if (navDuringEnter) {
-        cancelPortalAnim();
+        resetDoorsWall();
         if (activeUnit) activeUnit.classList.remove('entering', 'opened');
-        resetMainCamera();
         setChromeHidden(false);
         document.body.style.overflow = '';
         activeRoomId = null;
@@ -1000,64 +1117,14 @@
         return;
       }
 
-      const rect = getOpeningRect(roomId);
-      if (rect && rect.width > 0 && rect.height > 0 && portal.animate) {
-        // Volumetric bloom expands straight from the open doorway center
-        // while the hallway drifts smoothly forward with subtle lens depth
-        const { cx, cy, maxR } = getDoorBloom(rect);
-        const startClip = `circle(0px at ${cx}px ${cy}px)`;
-        const endClip = `circle(${maxR}px at ${cx}px ${cy}px)`;
-        portal.style.setProperty('--portal-x', `${cx}px`);
-        portal.style.setProperty('--portal-y', `${cy}px`);
-        cancelPortalAnim();
+      // Rishi Thakor's exact exponential doorway walk-through
+      await runWalkThrough(roomId);
 
-        if (mainEl && mainEl.animate) {
-          setMainZoomOrigin(rect);
-          mainEl.classList.add('room-walking');
-          const mainAnim = mainEl.animate(
-            [
-              { transform: 'scale(1)', filter: 'blur(0px)' },
-              { transform: 'scale(1.14)', filter: 'blur(2.5px)' }
-            ],
-            {
-              duration: 680,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-              fill: 'forwards'
-            }
-          );
-          pendingMainAnim = mainAnim;
-        }
-
-        portal.style.opacity = '1';
-        const veilAnim = portal.animate(
-          [
-            { clipPath: startClip, opacity: 1, offset: 0 },
-            { clipPath: endClip, opacity: 1, offset: 1 }
-          ],
-          {
-            duration: 680,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            fill: 'forwards'
-          }
-        );
-        pendingAnim = veilAnim;
-
-        try {
-          await Promise.all([
-            veilAnim.finished,
-            pendingMainAnim ? pendingMainAnim.finished : Promise.resolve()
-          ]);
-        } catch (_) { }
-        portal.style.clipPath = endClip;
-        portal.style.opacity = '1';
-        if (pendingAnim === veilAnim) { veilAnim.cancel(); pendingAnim = null; }
-        if (pendingMainAnim) { pendingMainAnim.cancel(); pendingMainAnim = null; }
-      }
-
-      // If user navigated back/elsewhere during entry, cancel before pushing history
+      // If user navigated back/elsewhere during entry, cancel cleanly
       if (navDuringEnter) {
         portal.style.opacity = '0';
         portal.style.clipPath = '';
+        resetDoorsWall();
         resetMainCamera();
         if (activeUnit) activeUnit.classList.remove('entering', 'opened');
         setChromeHidden(false);
@@ -1070,8 +1137,7 @@
       }
 
       finishOpen(roomId, !opts.fromPopstate);
-      resetMainCamera();
-      await wait(60);
+      await wait(80);
       portal.style.opacity = '0';
       portal.style.clipPath = '';
       if (activeUnit) activeUnit.classList.remove('entering');
@@ -1111,64 +1177,15 @@
         return;
       }
 
-      // Reverse: room fades softly, then light bloom contracts cleanly back into the open doorway
+      // Reverse: room fades out, then back smoothly out of the doorway as the door swings shut
+      portal.style.clipPath = 'none';
       portal.style.opacity = '1';
-      portal.style.clipPath = `circle(150% at 50% 50%)`;
       roomView.classList.remove('active');
-      await wait(180);
+      await wait(160);
       roomView.hidden = true;
 
       if (activeUnit) activeUnit.classList.add('opened');
-      const rect = getOpeningRect(roomId);
-
-      if (rect && rect.width > 0 && rect.height > 0 && portal.animate) {
-        const { cx, cy, maxR } = getDoorBloom(rect);
-        const startClip = `circle(${maxR}px at ${cx}px ${cy}px)`;
-        const endClip = `circle(0px at ${cx}px ${cy}px)`;
-        cancelPortalAnim();
-
-        if (mainEl && mainEl.animate) {
-          setMainZoomOrigin(rect);
-          mainEl.classList.add('room-walking');
-          const mainAnim = mainEl.animate(
-            [
-              { transform: 'scale(1.045)' },
-              { transform: 'scale(1)' }
-            ],
-            {
-              duration: 680,
-              easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-              fill: 'forwards'
-            }
-          );
-          pendingMainAnim = mainAnim;
-        }
-
-        const veilAnim = portal.animate(
-          [
-            { clipPath: startClip, opacity: 1, offset: 0 },
-            { clipPath: endClip, opacity: 0.9, offset: 0.85 },
-            { clipPath: endClip, opacity: 0, offset: 1 }
-          ],
-          {
-            duration: 680,
-            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-            fill: 'forwards'
-          }
-        );
-        pendingAnim = veilAnim;
-
-        try {
-          await Promise.all([
-            veilAnim.finished,
-            pendingMainAnim ? pendingMainAnim.finished : Promise.resolve()
-          ]);
-        } catch (_) { }
-        portal.style.opacity = '0';
-        portal.style.clipPath = '';
-        if (pendingAnim === veilAnim) { veilAnim.cancel(); pendingAnim = null; }
-        if (pendingMainAnim) { pendingMainAnim.cancel(); pendingMainAnim = null; }
-      }
+      await runWalkBack();
 
       portal.style.opacity = '0';
       portal.style.clipPath = '';
@@ -1188,6 +1205,7 @@
       }
 
       activeRoomId = null;
+      activeUnit = null;
       const reconcileRoom = pendingNavRoom;
       pendingNavRoom = undefined;
       state = 'idle';

@@ -988,6 +988,18 @@ canvas {
   background: linear-gradient(180deg, var(--wall-top) 0%, var(--wall-bot) 100%);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+  position: relative;
+}
+
+.doors.through {
+  z-index: 900;
+  will-change: transform;
+  overflow: visible;
+  border-color: transparent;
+}
+
+.doors.through .unit:not(.entering):not(.opened) {
+  pointer-events: none;
 }
 
 .doors__row {
