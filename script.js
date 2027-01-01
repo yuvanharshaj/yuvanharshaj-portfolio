@@ -25,6 +25,19 @@
 
   let wakeCord = null;
   let redrawTunnel = null;
+  let lenis = null;
+
+  function smoothScrollTo(target, offset = -72) {
+    if (lenis && !isReduced) {
+      lenis.scrollTo(target, { offset });
+      return;
+    }
+    if (typeof target === 'number') {
+      window.scrollTo({ top: target, behavior: isReduced ? 'instant' : 'smooth' });
+    } else if (target && typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({ behavior: isReduced ? 'instant' : 'smooth' });
+    }
+  }
 
   /* ==========================================================================
      1. THEME MANAGEMENT
@@ -35,18 +48,24 @@
     try {
       const saved = localStorage.getItem(MODE_KEY);
       if (saved === 'dark' || saved === 'light') return saved;
-    } catch (_) {}
+    } catch (_) { }
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 
   function setMode(mode, save = true) {
-    root.dataset.mode = mode;
+    const isDark = mode === 'dark';
+    root.dataset.mode = isDark ? 'dark' : 'light';
     const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute('content', mode === 'dark' ? '#0F0E0D' : '#ECE8E2');
+    if (themeMeta) themeMeta.setAttribute('content', isDark ? '#0F0E0D' : '#ECE8E2');
     const cordHit = document.getElementById('cordHit');
-    if (cordHit) cordHit.setAttribute('aria-checked', String(mode === 'dark'));
+    if (cordHit) cordHit.setAttribute('aria-checked', String(isDark));
+    document.querySelectorAll('#themeToggle, [data-theme-toggle]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(isDark));
+      btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      btn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    });
     if (save) {
-      try { localStorage.setItem(MODE_KEY, mode); } catch (_) {}
+      try { localStorage.setItem(MODE_KEY, root.dataset.mode); } catch (_) { }
     }
     if (redrawTunnel) redrawTunnel();
     if (wakeCord) wakeCord();
@@ -57,6 +76,43 @@
   }
 
   setMode(getMode(), false);
+
+  document.querySelectorAll('#themeToggle, [data-theme-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      toggleMode();
+    });
+  });
+
+  /* ==========================================================================
+     1B. PREMIUM SMOOTH SCROLL (Lenis with native fallback)
+     ========================================================================== */
+  (function initLenis() {
+    if (isReduced || typeof window.Lenis !== 'function') return;
+    try {
+      lenis = new window.Lenis({
+        duration: 1.15,
+        easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        syncTouch: false,
+        wheelMultiplier: 0.95
+      });
+      let rafId = 0;
+      const raf = time => {
+        if (lenis) lenis.raf(time);
+        rafId = requestAnimationFrame(raf);
+      };
+      rafId = requestAnimationFrame(raf);
+      reducedMQ.addEventListener?.('change', e => {
+        if (e.matches && lenis) {
+          cancelAnimationFrame(rafId);
+          lenis.destroy();
+          lenis = null;
+        }
+      });
+    } catch (_) {
+      lenis = null;
+    }
+  })();
 
   /* ==========================================================================
      2. VERLET PHYSICS PULL CORD
@@ -143,7 +199,7 @@
       if (ext > EXT_MAX * 0.78 && armed) {
         armed = false;
         toggleMode();
-        try { navigator.vibrate?.(15); } catch (_) {}
+        try { navigator.vibrate?.(15); } catch (_) { }
       }
       if (ext < EXT_MAX * 0.25) armed = true;
 
@@ -263,19 +319,27 @@
     }
 
     function tug() {
-      if (isReduced) {
-        toggleMode();
-        return;
-      }
+      toggleMode();
+      try { navigator.vibrate?.(15); } catch (_) { }
+      if (isReduced) return;
       wake();
-      extV = EXT_MAX * 42;
+      armed = false;
+      extV = EXT_MAX * 52;
       pts[N].px = pts[N].x + 2;
     }
 
+    let lastPointerClickAt = 0;
     hit.addEventListener('pointerdown', e => {
       e.preventDefault();
-      try { hit.setPointerCapture(e.pointerId); } catch (_) {}
+      lastPointerClickAt = performance.now();
+      try { hit.setPointerCapture(e.pointerId); } catch (_) { }
       startDrag(e, N);
+    });
+
+    hit.addEventListener('click', e => {
+      e.preventDefault();
+      // Handle synthetic/assistive-tech clicks that bypassed pointerdown
+      if (performance.now() - lastPointerClickAt > 400) tug();
     });
 
     hit.addEventListener('keydown', e => {
@@ -437,7 +501,7 @@
   /* ==========================================================================
      3. BENGALURU IST LIVE CLOCK (minute-aligned)
      ========================================================================== */
-  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const istTimeFmt = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Kolkata',
     hour: 'numeric',
@@ -807,11 +871,11 @@
 
     function cancelPortalAnim() {
       if (pendingAnim) {
-        try { pendingAnim.cancel(); } catch (_) {}
+        try { pendingAnim.cancel(); } catch (_) { }
         pendingAnim = null;
       }
       if (pendingMainAnim) {
-        try { pendingMainAnim.cancel(); } catch (_) {}
+        try { pendingMainAnim.cancel(); } catch (_) { }
         pendingMainAnim = null;
       }
     }
@@ -991,7 +1055,7 @@
             veilAnim.finished,
             pendingMainAnim ? pendingMainAnim.finished : Promise.resolve()
           ]);
-        } catch (_) {}
+        } catch (_) { }
         portal.style.clipPath = endClip;
         portal.style.opacity = '1';
         if (pendingAnim === veilAnim) { veilAnim.cancel(); pendingAnim = null; }
@@ -1107,7 +1171,7 @@
             veilAnim.finished,
             pendingMainAnim ? pendingMainAnim.finished : Promise.resolve()
           ]);
-        } catch (_) {}
+        } catch (_) { }
         portal.style.opacity = '0';
         portal.style.clipPath = '';
         if (pendingAnim === veilAnim) { veilAnim.cancel(); pendingAnim = null; }
@@ -1349,6 +1413,10 @@
       return el && el.classList.contains('active');
     }) || Boolean(roomCtrl && roomCtrl.isOpen());
     document.body.style.overflow = anyOpen ? 'hidden' : '';
+    if (lenis) {
+      if (anyOpen) lenis.stop();
+      else lenis.start();
+    }
     bgRegions.forEach(r => { r.inert = anyOpen; });
     const menuBtn = document.getElementById('menuBtn');
     const navm = document.getElementById('navm');
@@ -1540,7 +1608,7 @@
       document.body.appendChild(ta);
       ta.select();
       let ok = false;
-      try { ok = document.execCommand('copy'); } catch (_) {}
+      try { ok = document.execCommand('copy'); } catch (_) { }
       ta.remove();
       notify(ok ? 'Copied!' : 'Copy manually: ' + text);
     }
@@ -1564,7 +1632,7 @@
     btn.addEventListener('click', e => {
       e.preventDefault();
       const target = document.getElementById(btn.dataset.go);
-      if (target) target.scrollIntoView({ behavior: isReduced ? 'instant' : 'smooth' });
+      if (target) smoothScrollTo(target, -72);
     });
   });
 
@@ -1694,7 +1762,7 @@
     }
 
     btn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: isReduced ? 'instant' : 'smooth' });
+      smoothScrollTo(0, 0);
     });
 
     window.addEventListener('scroll', onScroll, { passive: true });
