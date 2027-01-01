@@ -909,6 +909,11 @@ canvas {
   }
 }
 
+.proj[hidden],
+[hidden] {
+  display: none !important;
+}
+
 .proj {
   display: flex;
   flex-direction: column;
