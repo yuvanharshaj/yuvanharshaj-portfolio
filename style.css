@@ -1850,18 +1850,34 @@ canvas {
 .modal__panel {
   position: relative;
   width: min(500px, 100%);
-  max-height: 90vh;
+  max-height: calc(100dvh - 2.5rem);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
   border-radius: var(--radius-lg);
   background: var(--card);
   border: 1px solid var(--card-line);
-  padding: var(--space-6);
+  padding: 1.5rem 1.75rem;
+}
+
+.modal__panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal__panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modal__panel::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 9999px;
 }
 
 .modal__close {
   position: absolute;
-  top: var(--space-4);
-  right: var(--space-4);
+  top: 1.15rem;
+  right: 1.15rem;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -1873,26 +1889,26 @@ canvas {
 }
 
 .mhead {
-  margin-bottom: var(--space-5);
-  padding-right: var(--space-6);
+  margin-bottom: 1.1rem;
+  padding-right: 2.5rem;
 }
 
 .mhead h2 {
-  font-size: var(--text-2xl);
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
   font-weight: 700;
-  margin-top: var(--space-1);
+  margin-top: 0.2rem;
 }
 
 .mform {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 0.85rem;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 0.3rem;
 }
 
 .form-group label {
@@ -1905,7 +1921,7 @@ canvas {
 .form-group textarea,
 .form-group select {
   width: 100%;
-  padding: 0.72rem 0.9rem;
+  padding: 0.62rem 0.85rem;
   border-radius: var(--radius-sm);
   background: var(--bg);
   border: 1px solid var(--line);
@@ -1913,11 +1929,17 @@ canvas {
   font: inherit;
 }
 
+.form-group textarea {
+  min-height: 5.5rem;
+  max-height: 11rem;
+  resize: vertical;
+}
+
 .form-status {
   font-size: var(--text-sm);
   font-weight: 600;
   text-align: center;
-  min-height: 1.25rem;
+  min-height: 1rem;
 }
 
 .form-status.success {
