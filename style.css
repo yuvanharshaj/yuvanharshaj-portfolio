@@ -1011,6 +1011,21 @@ canvas {
   display: flex;
   flex-direction: column;
   align-items: center;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.42s ease;
+}
+
+/* Focus lock: when stepping into one door, the other doors softly recede */
+.doors__row:has(.unit.entering) .unit:not(.entering) {
+  opacity: 0.24;
+  transform: scale(0.96);
+  filter: blur(1.5px);
+}
+
+.unit.entering {
+  z-index: 6;
+  transform: scale(1.03);
 }
 
 .doorway {
@@ -2016,9 +2031,54 @@ canvas {
 .portal__glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 44%, rgba(255, 240, 200, 0.18) 0%, rgba(255, 210, 140, 0.05) 38%, transparent 68%);
+  background: radial-gradient(circle at var(--portal-x, 50%) var(--portal-y, 44%),
+      rgba(255, 244, 214, 0.34) 0%,
+      rgba(255, 218, 152, 0.14) 24%,
+      rgba(255, 200, 120, 0.04) 48%,
+      transparent 72%);
   pointer-events: none;
+  transition: opacity 0.45s ease;
 }
+
+/* Staggered room arrival choreography */
+@keyframes roomSlideDown {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes roomRiseIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.room-view.active .room-view__bar {
+  animation: roomSlideDown 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.room-view.active .room-view__head {
+  animation: roomRiseIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+}
+
+.room-view.active .room-card {
+  animation: roomRiseIn 0.54s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.room-view.active .room-card:nth-child(1) { animation-delay: 0.12s; }
+.room-view.active .room-card:nth-child(2) { animation-delay: 0.19s; }
+.room-view.active .room-card:nth-child(3) { animation-delay: 0.26s; }
+.room-view.active .room-card:nth-child(4) { animation-delay: 0.33s; }
 
 .room-view {
   position: fixed;

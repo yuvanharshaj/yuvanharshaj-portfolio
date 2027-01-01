@@ -884,6 +884,7 @@
       if (mainEl) {
         mainEl.classList.remove('room-walking');
         mainEl.style.transform = '';
+        mainEl.style.filter = '';
       }
     }
 
@@ -985,8 +986,8 @@
       setChromeHidden(true);
       document.body.style.overflow = 'hidden';
 
-      // Wait gently for handle turn + door swing + light spill (~390ms)
-      await wait(390);
+      // Wait gently for sibling dim + handle turn + door swing + light spill (~360ms)
+      await wait(360);
 
       if (navDuringEnter) {
         cancelPortalAnim();
@@ -1001,11 +1002,13 @@
 
       const rect = getOpeningRect(roomId);
       if (rect && rect.width > 0 && rect.height > 0 && portal.animate) {
-        // Simple, calm transition: room color blooms cleanly out from the open doorway
-        // while the page behind takes a subtle forward breath (no jarring giant zoom)
+        // Volumetric bloom expands straight from the open doorway center
+        // while the hallway drifts smoothly forward with subtle lens depth
         const { cx, cy, maxR } = getDoorBloom(rect);
         const startClip = `circle(0px at ${cx}px ${cy}px)`;
         const endClip = `circle(${maxR}px at ${cx}px ${cy}px)`;
+        portal.style.setProperty('--portal-x', `${cx}px`);
+        portal.style.setProperty('--portal-y', `${cy}px`);
         cancelPortalAnim();
 
         if (mainEl && mainEl.animate) {
@@ -1013,12 +1016,12 @@
           mainEl.classList.add('room-walking');
           const mainAnim = mainEl.animate(
             [
-              { transform: 'scale(1)' },
-              { transform: 'scale(1.045)' }
+              { transform: 'scale(1)', filter: 'blur(0px)' },
+              { transform: 'scale(1.14)', filter: 'blur(2.5px)' }
             ],
             {
-              duration: 760,
-              easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+              duration: 680,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
               fill: 'forwards'
             }
           );
@@ -1032,8 +1035,8 @@
             { clipPath: endClip, opacity: 1, offset: 1 }
           ],
           {
-            duration: 760,
-            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            duration: 680,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             fill: 'forwards'
           }
         );
