@@ -360,12 +360,35 @@ canvas {
   gap: var(--space-3);
 }
 
+@media (min-width: 1024px) {
+  .hdr__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .brand {
+    justify-self: start;
+  }
+
+  .hdr__nav {
+    justify-self: center;
+  }
+
+  .hdr__right {
+    justify-self: end;
+  }
+}
+
 .brand {
   pointer-events: all;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
   font-size: var(--text-sm);
   font-weight: 700;
   letter-spacing: -0.01em;
-  padding: 0.45rem 0.9rem;
+  padding: 0 1rem;
   border-radius: var(--radius-pill);
   background: var(--glass);
   border: 1px solid var(--glass-border);
@@ -376,10 +399,13 @@ canvas {
 
 .hdr__nav {
   pointer-events: all;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
   background: var(--glass);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-pill);
-  padding: 0.25rem;
+  padding: 0 0.3rem;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -456,8 +482,9 @@ canvas {
 .chip {
   display: inline-flex;
   align-items: center;
+  height: 44px;
   gap: var(--space-2);
-  padding: 0.45rem 0.9rem;
+  padding: 0 1rem;
   border-radius: var(--radius-pill);
   background: var(--glass);
   border: 1px solid var(--glass-border);
