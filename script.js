@@ -59,11 +59,6 @@
     if (themeMeta) themeMeta.setAttribute('content', isDark ? '#0F0E0D' : '#ECE8E2');
     const cordHit = document.getElementById('cordHit');
     if (cordHit) cordHit.setAttribute('aria-checked', String(isDark));
-    document.querySelectorAll('#themeToggle, [data-theme-toggle]').forEach(btn => {
-      btn.setAttribute('aria-pressed', String(isDark));
-      btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-      btn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-    });
     if (save) {
       try { localStorage.setItem(MODE_KEY, root.dataset.mode); } catch (_) { }
     }
@@ -76,12 +71,6 @@
   }
 
   setMode(getMode(), false);
-
-  document.querySelectorAll('#themeToggle, [data-theme-toggle]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      toggleMode();
-    });
-  });
 
   /* ==========================================================================
      1B. PREMIUM SMOOTH SCROLL (Lenis with native fallback)
