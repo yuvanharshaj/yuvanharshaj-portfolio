@@ -130,7 +130,7 @@
       const vh = window.innerHeight;
       let offset;
       if (vw >= 1280) {
-        offset = 2.1 * 16;
+        offset = 2.75 * 16;
         L = Math.min(132, Math.max(96, vh * 0.145));
         EXT_MAX = 40;
         thick = 2.4;
@@ -138,7 +138,7 @@
         W = 120;
       } else if (vw >= 768) {
         // Dedicated right-edge gutter clear of clock/Menu & portrait
-        offset = 1.15 * 16;
+        offset = 1.45 * 16;
         L = 50;
         EXT_MAX = 30;
         thick = 2.1;
@@ -146,7 +146,7 @@
         W = 60;
       } else {
         // Dedicated right-edge gutter clear of mobile header & content
-        offset = 0.95 * 16;
+        offset = 1.15 * 16;
         L = 42;
         EXT_MAX = 28;
         thick = 1.9;
@@ -414,13 +414,13 @@
       const ang = Math.atan2(last.y - prev.y, last.x - prev.x);
 
       c.save();
-      c.translate(5, 8);
-      c.strokeStyle = 'rgba(0,0,0,0.18)';
-      c.lineWidth = thick + 1.2;
+      c.translate(2, 3);
+      c.strokeStyle = 'rgba(0,0,0,0.14)';
+      c.lineWidth = thick + 0.8;
       c.lineCap = 'round';
       pathThrough(c, pts);
       c.stroke();
-      c.fillStyle = 'rgba(0,0,0,0.2)';
+      c.fillStyle = 'rgba(0,0,0,0.16)';
       drawKnob(c, last.x, last.y, ang, true);
       c.restore();
 
@@ -484,6 +484,7 @@
       }, 60);
     });
     layout();
+    window.addEventListener('load', () => { pts = []; layout(); });
     requestAnimationFrame(cordLoop);
   })();
 
