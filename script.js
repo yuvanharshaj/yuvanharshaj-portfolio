@@ -130,28 +130,28 @@
       const vh = window.innerHeight;
       let offset;
       if (vw >= 1280) {
-        offset = 3.2 * 16;
-        L = Math.min(210, Math.max(150, vh * 0.23));
-        EXT_MAX = 54;
-        thick = 3.4;
-        knobS = 1.15;
-        W = 200;
+        offset = 2.1 * 16;
+        L = Math.min(132, Math.max(96, vh * 0.145));
+        EXT_MAX = 40;
+        thick = 2.4;
+        knobS = 0.82;
+        W = 120;
       } else if (vw >= 768) {
         // Dedicated right-edge gutter clear of clock/Menu & portrait
-        offset = 1.2 * 16;
-        L = 62;
-        EXT_MAX = 38;
-        thick = 2.8;
-        knobS = 0.84;
-        W = 68;
+        offset = 1.15 * 16;
+        L = 50;
+        EXT_MAX = 30;
+        thick = 2.1;
+        knobS = 0.68;
+        W = 60;
       } else {
         // Dedicated right-edge gutter clear of mobile header & content
-        offset = 1.0 * 16;
-        L = 52;
-        EXT_MAX = 34;
-        thick = 2.6;
-        knobS = 0.76;
-        W = 68;
+        offset = 0.95 * 16;
+        L = 42;
+        EXT_MAX = 28;
+        thick = 1.9;
+        knobS = 0.62;
+        W = 54;
       }
 
       HIDDEN = EXT_MAX + 16;

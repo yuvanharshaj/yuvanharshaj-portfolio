@@ -283,7 +283,7 @@ canvas {
   position: fixed;
   top: 0;
   right: 0;
-  width: 200px;
+  width: 120px;
   pointer-events: none;
   z-index: 950;
   transition: opacity 0.25s ease;
@@ -329,8 +329,14 @@ canvas {
 /* Keep cord cleanly in a dedicated right margin across all screen sizes */
 @media (max-width: 1279px) {
   .cord {
-    width: 68px;
+    width: 60px;
     z-index: 950;
+  }
+}
+
+@media (max-width: 767px) {
+  .cord {
+    width: 54px;
   }
 }
 
