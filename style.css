@@ -1469,6 +1469,32 @@ canvas {
   margin-top: 0.2rem;
 }
 
+.cert-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin-top: 0.55rem;
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+}
+
+.cert-card__links a {
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity 0.2s ease;
+}
+
+.cert-card__links a:hover {
+  opacity: 0.72;
+}
+
+.cert-card__id {
+  color: var(--muted);
+}
+
 /* ---------- Footer ---------- */
 .sf {
   background: #141212;
