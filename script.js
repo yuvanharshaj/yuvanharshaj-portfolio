@@ -665,15 +665,66 @@
       });
     }
 
+    let stackTicking = false;
+    function roomStackFx() {
+      stackTicking = false;
+      if (isReduced) return;
+      const cards = Array.from(roomProjects.querySelectorAll('.room-card'));
+      if (!cards.length) return;
+      const viewTop = roomView.getBoundingClientRect().top;
+      cards.forEach((c, i) => {
+        const next = cards[i + 1];
+        let p = 0;
+        if (next) {
+          const top = parseFloat(getComputedStyle(c).top) || 0;
+          const h = c.offsetHeight || 1;
+          const nextRelTop = next.getBoundingClientRect().top - viewTop;
+          p = Math.min(1, Math.max(0, (top + h - nextRelTop) / h));
+        }
+        c.style.transform = p ? `scale(${(1 - p * 0.06).toFixed(4)})` : '';
+        const dim = c.querySelector('.room-card__dim');
+        if (dim) dim.style.opacity = (p * 0.32).toFixed(3);
+      });
+    }
+
+    function onRoomScroll() {
+      if (!stackTicking) {
+        stackTicking = true;
+        requestAnimationFrame(roomStackFx);
+      }
+    }
+
+    roomView.addEventListener('scroll', onRoomScroll, { passive: true });
+    window.addEventListener('resize', onRoomScroll, { passive: true });
+
     function renderRoomContent(room) {
       roomKicker.textContent = room.kicker;
       roomTitle.textContent = room.title;
       roomDesc.textContent = room.desc;
       roomProjects.replaceChildren();
 
-      room.projects.forEach(p => {
+      const total = String(room.projects.length).padStart(2, '0');
+      room.projects.forEach((p, idx) => {
         const card = document.createElement('article');
-        card.className = 'room-card';
+        card.className = idx % 2 === 1 ? 'room-card is-flip' : 'room-card';
+        card.style.setProperty('--i', String(idx));
+
+        const inner = document.createElement('div');
+        inner.className = 'room-card__in';
+
+        const info = document.createElement('div');
+        info.className = 'room-card__info';
+
+        const meta = document.createElement('div');
+        meta.className = 'room-card__meta';
+        const curNum = document.createElement('span');
+        curNum.textContent = String(idx + 1).padStart(2, '0');
+        const rule = document.createElement('i');
+        rule.setAttribute('aria-hidden', 'true');
+        const totNum = document.createElement('span');
+        totNum.className = 'no';
+        totNum.textContent = total;
+        meta.append(curNum, rule, totNum);
 
         const h3 = document.createElement('h3');
         h3.className = 'room-card__title';
@@ -682,25 +733,6 @@
         const role = document.createElement('p');
         role.className = 'room-card__role';
         role.textContent = p.role;
-
-        const dl = document.createElement('dl');
-        dl.className = 'room-card__dl';
-
-        const probWrap = document.createElement('div');
-        const probDt = document.createElement('dt');
-        probDt.textContent = 'Problem';
-        const probDd = document.createElement('dd');
-        probDd.textContent = p.problem;
-        probWrap.append(probDt, probDd);
-
-        const builtWrap = document.createElement('div');
-        const builtDt = document.createElement('dt');
-        builtDt.textContent = 'What I built';
-        const builtDd = document.createElement('dd');
-        builtDd.textContent = p.built;
-        builtWrap.append(builtDt, builtDd);
-
-        dl.append(probWrap, builtWrap);
 
         const foot = document.createElement('div');
         foot.className = 'room-card__foot';
@@ -725,7 +757,38 @@
           foot.appendChild(a);
         }
 
-        card.append(h3, role, dl, foot);
+        info.append(meta, h3, role, foot);
+
+        const body = document.createElement('div');
+        body.className = 'room-card__body';
+
+        const dl = document.createElement('dl');
+        dl.className = 'room-card__dl';
+
+        const probWrap = document.createElement('div');
+        const probDt = document.createElement('dt');
+        probDt.textContent = 'Problem';
+        const probDd = document.createElement('dd');
+        probDd.textContent = p.problem;
+        probWrap.append(probDt, probDd);
+
+        const builtWrap = document.createElement('div');
+        const builtDt = document.createElement('dt');
+        builtDt.textContent = 'What I built';
+        const builtDd = document.createElement('dd');
+        builtDd.textContent = p.built;
+        builtWrap.append(builtDt, builtDd);
+
+        dl.append(probWrap, builtWrap);
+        body.appendChild(dl);
+
+        inner.append(info, body);
+
+        const dim = document.createElement('span');
+        dim.className = 'room-card__dim';
+        dim.setAttribute('aria-hidden', 'true');
+
+        card.append(inner, dim);
         roomProjects.appendChild(card);
       });
     }
@@ -942,7 +1005,10 @@
       }
 
       state = 'open';
-      requestAnimationFrame(() => roomExit.focus({ preventScroll: true }));
+      requestAnimationFrame(() => {
+        roomStackFx();
+        roomExit.focus({ preventScroll: true });
+      });
     }
 
     function setMainZoomOrigin(rect) {
