@@ -1641,7 +1641,7 @@
     const mainNav = document.getElementById('mainNav');
     const navGlide = document.getElementById('navGlide');
     const navBtns = document.querySelectorAll('.nav [data-go], .navm__nav [data-go]');
-    const sections = ['home', 'projects', 'works', 'about', 'skills', 'contact']
+    const sections = ['home', 'projects', 'works', 'about', 'skills', 'certifications', 'contact']
       .map(id => document.getElementById(id))
       .filter(Boolean);
     if (!sections.length) return;
