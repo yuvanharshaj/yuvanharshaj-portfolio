@@ -547,7 +547,7 @@
     ai: {
       kicker: 'Room 02 · AI',
       title: 'AI',
-      desc: 'Responsible data collection for RAG pipelines, dynamic-programming explainable AI, and semantic image matching.',
+      desc: 'Responsible data collection for RAG pipelines and semantic image matching.',
       bg: '#4a3540',
       fg: '#F4F1EC',
       muted: '#E0CFD8',
@@ -563,14 +563,6 @@
           repo: 'https://github.com/yuvanharshaj/FlyRank-Week5-Polite-Scraper'
         },
         {
-          title: 'Smart Travel Recommendation System',
-          role: 'Academic Team Project · Demonstrated live in an academic viva',
-          problem: 'Travel recommendation tools often hide why an option was suggested.',
-          built: 'Built an explainable-AI engine in Flask and Python using dictionary-based dynamic programming, demonstrated live in an academic viva.',
-          stack: ['Python', 'Flask', 'Dynamic Programming'],
-          repo: null
-        },
-        {
           title: 'Image Relevance AI System',
           role: 'FlyRank Capstone · Semantic matching with confidence-based mismatch guard',
           problem: 'Matching images to blog posts by filename alone causes mismatched visuals.',
@@ -583,7 +575,7 @@
     cloud: {
       kicker: 'Room 03 · Databases',
       title: 'Databases',
-      desc: 'Relational schema design, billing data review, and full-stack student record management.',
+      desc: 'Relational schema design and billing data review with PostgreSQL and Prisma.',
       bg: '#46513e',
       fg: '#F4F1EC',
       muted: '#D6DEC8',
@@ -597,14 +589,6 @@
           built: 'Modeled tenants, customers, subscriptions, usage events, and API keys with Prisma and PostgreSQL. The schema review identified 4 critical pre-deployment issues (missing idempotency keys, unverified Stripe webhook signatures, Float-based money storage, and incorrect webhook event-type handling) and produced a staged fix roadmap.',
           stack: ['PostgreSQL', 'Prisma', 'Node.js', 'Express', 'Stripe'],
           repo: 'https://github.com/yuvanharshaj/flyrank-capstone-metering-billing'
-        },
-        {
-          title: 'Student Database Management System',
-          role: 'Academic Team Project · Collaborative MERN stack application',
-          problem: 'Managing student records manually across disconnected files is error-prone.',
-          built: 'Built a full-stack MERN application collaboratively with classmates to store and manage student records.',
-          stack: ['MongoDB', 'Express', 'React', 'Node.js'],
-          repo: null
         }
       ]
     },
