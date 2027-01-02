@@ -33,12 +33,12 @@
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
 
-  <!-- Verlet Physics Pull Cord (theme switch) -->
+  <!-- Pull Cord (click to toggle theme) -->
   <div class="cord" id="cord">
     <canvas class="cord__cv" id="cordCanvas" aria-hidden="true"></canvas>
     <button type="button" class="cord__hit" id="cordHit" role="switch"
-      aria-label="Dark mode switch (pull or press Enter)" aria-checked="false"
-      title="Pull cord to toggle theme"></button>
+      aria-label="Dark mode switch (click or press Enter)" aria-checked="false"
+      title="Click to toggle theme"></button>
   </div>
 
   <!-- Header Navigation -->
@@ -89,12 +89,12 @@
           <p class="eyebrow">Backend AI Engineering Intern · FlyRank AI</p>
 
           <h1 class="h1">
-            <span class="h1__line">Hi, I'm Yuvan.</span>
+            <span class="h1__line">Hi, I'm Yuvan Harshaj.</span>
             <span class="h1__line h1__soft">
               I am <span id="calArt">a</span>
               <span class="cal" id="cal">
-                <span class="cal__sizer" aria-hidden="true">backend AI engineer</span>
-                <span class="cal__word" id="calWord">backend developer</span>
+                <span class="cal__sizer" aria-hidden="true">AI engineer</span>
+                <span class="cal__word" id="calWord">Full Stack Developer</span>
               </span>
             </span>
           </h1>
@@ -159,11 +159,17 @@
         </div>
 
         <div class="proj-list" id="projectList">
-          <article class="proj" data-category="backend cloud">
-            <div class="proj__main">
+          <article class="proj" data-category="backend cloud" tabindex="0" role="button" aria-haspopup="dialog"
+            aria-label="View details for Usage Metering & Billing Engine">
+            <div class="proj__head">
               <h3 class="proj__title">Usage Metering &amp; Billing Engine</h3>
-              <p class="proj__role">FlyRank Backend Capstone · Schema review identified 4 critical issues &amp; produced
-                a fix roadmap</p>
+              <span class="proj__expand" aria-hidden="true">↗</span>
+            </div>
+            <p class="proj__role">FlyRank Backend Capstone · 4 critical schema issues caught</p>
+            <p class="proj__excerpt">Multi-tenant billing API built with Node.js, Express, Prisma, PostgreSQL, and
+              Stripe test mode, including a pre-deployment schema review and fix roadmap.</p>
+            <div class="proj__chips" aria-hidden="true"></div>
+            <div class="proj__detail" hidden>
               <dl class="proj__dl">
                 <div>
                   <dt>Problem</dt>
@@ -186,8 +192,6 @@
                 <li>Stripe</li>
                 <li>Zod</li>
               </ul>
-            </div>
-            <div class="proj__side">
               <a href="https://github.com/yuvanharshaj/flyrank-capstone-metering-billing" target="_blank"
                 rel="noopener noreferrer" class="btn btn--outline">
                 GitHub Repo <span aria-hidden="true">↗</span>
@@ -195,10 +199,17 @@
             </div>
           </article>
 
-          <article class="proj" data-category="ai">
-            <div class="proj__main">
+          <article class="proj" data-category="ai" tabindex="0" role="button" aria-haspopup="dialog"
+            aria-label="View details for Compliant Web Scraper">
+            <div class="proj__head">
               <h3 class="proj__title">Compliant Web Scraper</h3>
-              <p class="proj__role">FlyRank Week 5 · Processes up to 50 pages per run into structured JSON</p>
+              <span class="proj__expand" aria-hidden="true">↗</span>
+            </div>
+            <p class="proj__role">FlyRank Week 5 · Up to 50 pages per run</p>
+            <p class="proj__excerpt">Modular Node.js scraper that checks robots.txt, enforces request delays, retries
+              failures, and outputs clean JSON for a downstream RAG pipeline.</p>
+            <div class="proj__chips" aria-hidden="true"></div>
+            <div class="proj__detail" hidden>
               <dl class="proj__dl">
                 <div>
                   <dt>Problem</dt>
@@ -220,8 +231,6 @@
                 <li>dotenv</li>
                 <li>Winston</li>
               </ul>
-            </div>
-            <div class="proj__side">
               <a href="https://github.com/yuvanharshaj/FlyRank-Week5-Polite-Scraper" target="_blank"
                 rel="noopener noreferrer" class="btn btn--outline">
                 GitHub Repo <span aria-hidden="true">↗</span>
@@ -229,10 +238,17 @@
             </div>
           </article>
 
-          <article class="proj" data-category="backend">
-            <div class="proj__main">
+          <article class="proj" data-category="backend" tabindex="0" role="button" aria-haspopup="dialog"
+            aria-label="View details for Task Management REST API">
+            <div class="proj__head">
               <h3 class="proj__title">Task Management REST API</h3>
-              <p class="proj__role">Backend REST API · JWT-protected CRUD with interactive Swagger docs</p>
+              <span class="proj__expand" aria-hidden="true">↗</span>
+            </div>
+            <p class="proj__role">Backend REST API · JWT CRUD + Swagger UI</p>
+            <p class="proj__excerpt">Authenticated CRUD REST API with Node.js, Express, PostgreSQL in Docker, Supabase
+              Auth, JWT Bearer protection, and interactive Swagger docs.</p>
+            <div class="proj__chips" aria-hidden="true"></div>
+            <div class="proj__detail" hidden>
               <dl class="proj__dl">
                 <div>
                   <dt>Problem</dt>
@@ -253,8 +269,6 @@
                 <li>Swagger UI</li>
                 <li>Docker</li>
               </ul>
-            </div>
-            <div class="proj__side">
               <a href="https://github.com/yuvanharshaj/todo-api" target="_blank" rel="noopener noreferrer"
                 class="btn btn--outline">
                 GitHub Repo <span aria-hidden="true">↗</span>
@@ -262,10 +276,17 @@
             </div>
           </article>
 
-          <article class="proj" data-category="ai">
-            <div class="proj__main">
+          <article class="proj" data-category="ai" tabindex="0" role="button" aria-haspopup="dialog"
+            aria-label="View details for Image Relevance AI System">
+            <div class="proj__head">
               <h3 class="proj__title">Image Relevance AI System</h3>
-              <p class="proj__role">FlyRank Capstone · Semantic matching with confidence-based mismatch guard</p>
+              <span class="proj__expand" aria-hidden="true">↗</span>
+            </div>
+            <p class="proj__role">FlyRank Capstone · Semantic matching + mismatch guard</p>
+            <p class="proj__excerpt">JavaScript backend using Ollama's llava vision model, pgvector embeddings, Bull
+              queue jobs on Redis, and a review API for blog image pairings.</p>
+            <div class="proj__chips" aria-hidden="true"></div>
+            <div class="proj__detail" hidden>
               <dl class="proj__dl">
                 <div>
                   <dt>Problem</dt>
@@ -288,8 +309,6 @@
                 <li>Zod</li>
                 <li>Docker</li>
               </ul>
-            </div>
-            <div class="proj__side">
               <a href="https://github.com/yuvanharshaj/flyrank-capstone-imagerelevance" target="_blank"
                 rel="noopener noreferrer" class="btn btn--outline">
                 GitHub Repo <span aria-hidden="true">↗</span>
@@ -297,10 +316,17 @@
             </div>
           </article>
 
-          <article class="proj" data-category="ai">
-            <div class="proj__main">
+          <article class="proj" data-category="ai" tabindex="0" role="button" aria-haspopup="dialog"
+            aria-label="View details for Smart Travel Recommendation System">
+            <div class="proj__head">
               <h3 class="proj__title">Smart Travel Recommendation System</h3>
-              <p class="proj__role">Academic Team Project · Demonstrated live in an academic viva</p>
+              <span class="proj__expand" aria-hidden="true">↗</span>
+            </div>
+            <p class="proj__role">Academic Team Project · Live viva demo</p>
+            <p class="proj__excerpt">Explainable-AI recommendation engine in Flask and Python using dictionary-based
+              dynamic programming to show why each option was picked.</p>
+            <div class="proj__chips" aria-hidden="true"></div>
+            <div class="proj__detail" hidden>
               <dl class="proj__dl">
                 <div>
                   <dt>Problem</dt>
@@ -320,10 +346,17 @@
             </div>
           </article>
 
-          <article class="proj" data-category="cloud">
-            <div class="proj__main">
+          <article class="proj" data-category="cloud" tabindex="0" role="button" aria-haspopup="dialog"
+            aria-label="View details for Student Database Management System">
+            <div class="proj__head">
               <h3 class="proj__title">Student Database Management System</h3>
-              <p class="proj__role">Academic Team Project · Collaborative MERN stack application</p>
+              <span class="proj__expand" aria-hidden="true">↗</span>
+            </div>
+            <p class="proj__role">Academic Team Project · MERN stack</p>
+            <p class="proj__excerpt">Collaborative full-stack MERN application built with classmates to reliably store,
+              organize, and manage student records.</p>
+            <div class="proj__chips" aria-hidden="true"></div>
+            <div class="proj__detail" hidden>
               <dl class="proj__dl">
                 <div>
                   <dt>Problem</dt>
@@ -344,10 +377,17 @@
             </div>
           </article>
 
-          <article class="proj" data-category="tools">
-            <div class="proj__main">
+          <article class="proj" data-category="tools" tabindex="0" role="button" aria-haspopup="dialog"
+            aria-label="View details for Realtime Price Comparison">
+            <div class="proj__head">
               <h3 class="proj__title">Realtime Price Comparison</h3>
-              <p class="proj__role">Python Desktop App · Live comparison between Amazon and Flipkart</p>
+              <span class="proj__expand" aria-hidden="true">↗</span>
+            </div>
+            <p class="proj__role">Python Desktop App · Amazon vs Flipkart</p>
+            <p class="proj__excerpt">Desktop tool using headless Selenium and a dark Tkinter UI to fetch live retail
+              prices, highlight the best deal, and export to CSV.</p>
+            <div class="proj__chips" aria-hidden="true"></div>
+            <div class="proj__detail" hidden>
               <dl class="proj__dl">
                 <div>
                   <dt>Problem</dt>
@@ -365,8 +405,6 @@
                 <li>Tkinter</li>
                 <li>CSV</li>
               </ul>
-            </div>
-            <div class="proj__side">
               <a href="https://github.com/yuvanharshaj/realtime-price-comparison" target="_blank"
                 rel="noopener noreferrer" class="btn btn--outline">
                 GitHub Repo <span aria-hidden="true">↗</span>
@@ -374,10 +412,17 @@
             </div>
           </article>
 
-          <article class="proj" data-category="tools">
-            <div class="proj__main">
+          <article class="proj" data-category="tools" tabindex="0" role="button" aria-haspopup="dialog"
+            aria-label="View details for Realtime Color Identifier">
+            <div class="proj__head">
               <h3 class="proj__title">Realtime Color Identifier</h3>
-              <p class="proj__role">Computer Vision · Webcam LAB color space &amp; ΔE2000 matching</p>
+              <span class="proj__expand" aria-hidden="true">↗</span>
+            </div>
+            <p class="proj__role">Computer Vision · LAB + ΔE2000 matching</p>
+            <p class="proj__excerpt">OpenCV webcam tool that samples a live region, matches in LAB space with ΔE2000
+              against 138 colors, and displays the closest name and RGB.</p>
+            <div class="proj__chips" aria-hidden="true"></div>
+            <div class="proj__detail" hidden>
               <dl class="proj__dl">
                 <div>
                   <dt>Problem</dt>
@@ -396,8 +441,6 @@
                 <li>LAB Color Space</li>
                 <li>ΔE2000</li>
               </ul>
-            </div>
-            <div class="proj__side">
               <a href="https://github.com/yuvanharshaj/Realtime-Color-Identifier" target="_blank"
                 rel="noopener noreferrer" class="btn btn--outline">
                 GitHub Repo <span aria-hidden="true">↗</span>
@@ -684,8 +727,8 @@
               <div class="cert-card__links">
                 <a href="https://www.credly.com/badges/65bb6a45-06fe-4c3c-ae2a-e11082fa73b4" target="_blank"
                   rel="noopener noreferrer">Verify on Credly ↗</a>
-                <a href="assets/certificates/ibm-ai-fundamentals.pdf" target="_blank"
-                  rel="noopener noreferrer">View PDF ↗</a>
+                <a href="assets/certificates/ibm-ai-fundamentals.pdf" target="_blank" rel="noopener noreferrer">View PDF
+                  ↗</a>
               </div>
             </div>
             <div class="cert-card">
@@ -694,8 +737,8 @@
               <div class="cert-card__links">
                 <a href="https://www.mygreatlearning.com/certificate/LKSLEAOK" target="_blank"
                   rel="noopener noreferrer">Verify Certificate ↗</a>
-                <a href="assets/certificates/aws-for-beginners.pdf" target="_blank"
-                  rel="noopener noreferrer">View PDF ↗</a>
+                <a href="assets/certificates/aws-for-beginners.pdf" target="_blank" rel="noopener noreferrer">View PDF
+                  ↗</a>
               </div>
             </div>
             <div class="cert-card">
@@ -730,8 +773,8 @@
               <p>MongoDB CRUD Operations in Python · Aug 2025</p>
               <div class="cert-card__links">
                 <span class="cert-card__id">ID: MDBmhxevsbbx9</span>
-                <a href="assets/certificates/mongodb-crud-python.pdf" target="_blank"
-                  rel="noopener noreferrer">View PDF ↗</a>
+                <a href="assets/certificates/mongodb-crud-python.pdf" target="_blank" rel="noopener noreferrer">View PDF
+                  ↗</a>
               </div>
             </div>
           </div>
@@ -861,6 +904,25 @@
     <button type="button" class="holo__close" id="holoClose" aria-label="Close profile card">Close [Esc]</button>
   </div>
 
+  <!-- ================= PROJECT DETAIL MODAL (#projModal) ================= -->
+  <div class="modal" id="projModal" role="dialog" aria-modal="true" aria-labelledby="projModalTitle"
+    data-lenis-prevent hidden>
+    <div class="modal__panel modal__panel--proj" data-lenis-prevent>
+      <button type="button" class="modal__close" id="projModalClose" aria-label="Close project details">
+        <span aria-hidden="true">✕</span>
+      </button>
+
+      <div class="pm-head">
+        <p class="eyebrow" id="projModalKicker">Project</p>
+        <h2 class="pm-title" id="projModalTitle"></h2>
+        <p class="pm-role" id="projModalRole"></p>
+      </div>
+
+      <div class="pm-body" id="projModalBody"></div>
+      <div class="pm-foot" id="projModalFoot"></div>
+    </div>
+  </div>
+
   <!-- ================= CONTACT MODAL (#modal) ================= -->
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-lenis-prevent hidden>
     <div class="modal__panel" data-lenis-prevent>
@@ -886,17 +948,6 @@
         </div>
 
         <div class="form-group">
-          <label for="contactService">Focus</label>
-          <select id="contactService" name="service">
-            <option value="Backend APIs & Services">Backend APIs &amp; Services</option>
-            <option value="AI / RAG Data Pipelines">AI / RAG Data Pipelines</option>
-            <option value="Database Schema & Review">Database Schema &amp; Review</option>
-            <option value="Internship Opportunity">Internship Opportunity</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-
-        <div class="form-group">
           <label for="contactMessage">Message</label>
           <textarea id="contactMessage" name="message" rows="4" placeholder="Briefly describe the role or project..."
             required></textarea>
@@ -909,7 +960,8 @@
   </div>
 
   <!-- ================= MOBILE NAVIGATION DRAWER (#navm) ================= -->
-  <div class="navm" id="navm" role="dialog" aria-modal="true" aria-label="Mobile navigation menu" data-lenis-prevent hidden>
+  <div class="navm" id="navm" role="dialog" aria-modal="true" aria-label="Mobile navigation menu" data-lenis-prevent
+    hidden>
     <div class="navm__top">
       <span class="brand">Yuvan Harshaj</span>
       <button type="button" class="navm__close" id="navmClose">Close <span aria-hidden="true">✕</span></button>

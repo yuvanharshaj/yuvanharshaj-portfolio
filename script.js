@@ -119,9 +119,7 @@
     let dpr = 1, W = 240, H = 360;
     let L = 180, EXT_MAX = 50, HIDDEN = 66, seg = 10, ax = 180, thick = 3.2, knobS = 1.1;
     let pts = [];
-    let ext = 0, extV = 0, armed = true;
-    let grab = -1, grabOff = { x: 0, y: 0 }, target = null, ptr = null, ptrPrev = null;
-    let downAt = 0, downPos = null, moved = 0;
+    let ext = 0, extV = 0;
     let lastT = 0, acc = 0, t = 0;
     let sleeping = false, still = 0;
 
@@ -180,27 +178,20 @@
 
     function stepPhysics(dt) {
       t += dt;
-      if (grab < 0) {
-        const K = 740, C = 22;
-        extV += (-K * ext - C * extV) * dt;
-        ext += extV * dt;
-      }
-      if (ext > EXT_MAX * 0.78 && armed) {
-        armed = false;
-        toggleMode();
-        try { navigator.vibrate?.(15); } catch (_) { }
-      }
-      if (ext < EXT_MAX * 0.25) armed = true;
+      // Critically damped return so the cord settles cleanly after a click tug
+      // and never bounces back to double-trigger the theme.
+      const K = 420, C = 2 * Math.sqrt(K);
+      extV += (-K * ext - C * extV) * dt;
+      ext += extV * dt;
 
       const a = pts[0];
       a.x = a.px = ax;
       a.y = a.py = -HIDDEN + ext;
 
       const wind = isReduced ? 0 : (Math.sin(t * 0.6) * 10 + Math.sin(t * 1.6 + 1.2) * 5);
-      const damp = grab >= 0 ? 0.992 : 0.986;
+      const damp = 0.986;
 
       for (let i = 1; i <= N; i++) {
-        if (i === grab) continue;
         const p = pts[i];
         const vx = (p.x - p.px) * damp;
         const vy = (p.y - p.py) * damp;
@@ -210,19 +201,11 @@
         p.y += vy + G * dt * dt;
       }
 
-      if (grab >= 0 && target) {
-        const g = pts[grab];
-        g.px = g.x;
-        g.py = g.y;
-        g.x = target.x;
-        g.y = target.y;
-      }
-
       for (let k = 0; k < ITER; k++) {
         for (let i = 0; i < N; i++) {
           const p1 = pts[i], p2 = pts[i + 1];
-          const w1 = i === grab ? 0 : p1.w;
-          const w2 = i + 1 === grab ? 0 : p2.w;
+          const w1 = p1.w;
+          const w2 = p2.w;
           const sw = w1 + w2;
           if (!sw) continue;
           const dx = p2.x - p1.x, dy = p2.y - p1.y;
@@ -242,69 +225,9 @@
       }
     }
 
-    function updateDrag() {
-      if (grab < 0 || !ptr) return;
-      let tx = ptr.x - grabOff.x, ty = ptr.y - grabOff.y;
-      const bx = ax, by = -HIDDEN, reach = grab * seg;
-      const dx = tx - bx, dy = ty - by, d = Math.hypot(dx, dy) || 1e-6;
-      let need = d - reach;
-      if (need > EXT_MAX) {
-        const over = need - EXT_MAX;
-        const allowed = reach + EXT_MAX + over * 0.14 / (1 + over / 160);
-        tx = bx + dx / d * allowed;
-        ty = by + dy / d * allowed;
-        need = EXT_MAX;
-      }
-      const prevExt = ext;
-      ext += (Math.max(0, need) - ext) * 0.55;
-      extV = (ext - prevExt) * 60;
-      target = { x: Math.max(12, Math.min(W - 12, tx)), y: Math.min(H - 44, ty) };
-    }
-
     function localCoord(e) {
       const r = wrap.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
-    }
-
-    function startDrag(e, idx) {
-      wake();
-      grab = idx;
-      const p = localCoord(e), g = pts[idx];
-      grabOff = { x: p.x - g.x, y: p.y - g.y };
-      ptr = ptrPrev = p;
-      target = { x: g.x, y: g.y };
-      downAt = performance.now();
-      downPos = p;
-      moved = 0;
-      wrap.classList.add('dragging');
-      window.addEventListener('pointermove', onMove, { passive: false });
-      window.addEventListener('pointerup', endDrag);
-      window.addEventListener('pointercancel', endDrag);
-    }
-
-    function onMove(e) {
-      if (grab < 0) return;
-      e.preventDefault();
-      ptrPrev = ptr;
-      ptr = localCoord(e);
-      moved = Math.max(moved, Math.hypot(ptr.x - downPos.x, ptr.y - downPos.y));
-    }
-
-    function endDrag() {
-      if (grab < 0) return;
-      const g = pts[grab];
-      if (ptr && ptrPrev) {
-        g.px = g.x - (ptr.x - ptrPrev.x) * 0.5;
-        g.py = g.y - (ptr.y - ptrPrev.y) * 0.5;
-      }
-      const tap = moved < 6 && performance.now() - downAt < 300;
-      grab = -1;
-      target = ptr = ptrPrev = null;
-      wrap.classList.remove('dragging');
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', endDrag);
-      window.removeEventListener('pointercancel', endDrag);
-      if (tap) tug();
     }
 
     function tug() {
@@ -312,35 +235,20 @@
       try { navigator.vibrate?.(15); } catch (_) { }
       if (isReduced) return;
       wake();
-      armed = false;
-      extV = EXT_MAX * 52;
-      pts[N].px = pts[N].x + 2;
+      ext = Math.min(EXT_MAX * 0.55, 22);
+      extV = 0;
+      pts[N].px = pts[N].x + 1.5;
     }
 
-    let lastPointerClickAt = 0;
-    hit.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      lastPointerClickAt = performance.now();
-      try { hit.setPointerCapture(e.pointerId); } catch (_) { }
-      startDrag(e, N);
-    });
-
+    // Simple, reliable single-click toggle (also handles Enter/Space on the button)
     hit.addEventListener('click', e => {
       e.preventDefault();
-      // Handle synthetic/assistive-tech clicks that bypassed pointerdown
-      if (performance.now() - lastPointerClickAt > 400) tug();
+      tug();
     });
 
-    hit.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        tug();
-      }
-    });
-
-    // Fast-reject pointermove outside the cord's bounding column
+    // Subtle sway when the cursor brushes near the hanging cord
     window.addEventListener('pointermove', e => {
-      if (grab >= 0 || isReduced || e.pointerType !== 'mouse') return;
+      if (isReduced || e.pointerType !== 'mouse') return;
       if (e.clientX < window.innerWidth - W - 20 || e.clientY > H + 20) return;
       const p = localCoord(e);
       let nudged = false;
@@ -454,7 +362,6 @@
       if (!lastT) lastT = now;
       acc += Math.min(0.04, (now - lastT) / 1000);
       lastT = now;
-      updateDrag();
       while (acc >= 1 / 120) {
         stepPhysics(1 / 120);
         acc -= 1 / 120;
@@ -465,7 +372,7 @@
       for (let i = 1; i <= N; i++) {
         vMax = Math.max(vMax, Math.hypot(pts[i].x - pts[i].px, pts[i].y - pts[i].py));
       }
-      if (grab < 0 && vMax < 0.04 && Math.abs(ext) < 0.2) {
+      if (vMax < 0.04 && Math.abs(ext) < 0.2) {
         still++;
         if (still > 50) { sleeping = true; return; }
       } else {
@@ -1415,7 +1322,7 @@
      8. SHARED DIALOG ACCESSIBILITY (inert, scroll lock, focus trap, restore)
      ========================================================================== */
   const bgRegions = ['header', 'main', 'contact'].map(id => document.getElementById(id)).filter(Boolean);
-  const dialogIds = ['holo', 'modal', 'navm'];
+  const dialogIds = ['holo', 'projModal', 'modal', 'navm'];
   const returnFocusMap = new Map();
 
   function syncOverlayState() {
@@ -1495,8 +1402,91 @@
   }
 
   const holoDlg = makeDialog('holo', 'holoClose', '#hc');
+  const projDlg = makeDialog('projModal', 'projModalClose', '#projModalClose');
   const modalDlg = makeDialog('modal', 'modalClose', '#contactName');
   const navmDlg = makeDialog('navm', 'navmClose', '.navm__nav button');
+
+  // Compact project cards -> click to open full detail modal
+  (function initProjectCards() {
+    const cards = document.querySelectorAll('#projectList .proj');
+    if (!cards.length) return;
+
+    const CAT_LABELS = {
+      backend: 'Backend',
+      ai: 'AI & Data',
+      cloud: 'Databases',
+      tools: 'Web & Vision'
+    };
+
+    const pmKicker = document.getElementById('projModalKicker');
+    const pmTitle = document.getElementById('projModalTitle');
+    const pmRole = document.getElementById('projModalRole');
+    const pmBody = document.getElementById('projModalBody');
+    const pmFoot = document.getElementById('projModalFoot');
+
+    function openProject(card) {
+      if (!projDlg || !pmBody || !pmFoot) return;
+      const title = card.querySelector('.proj__title')?.textContent?.trim() || '';
+      const role = card.querySelector('.proj__role')?.textContent?.trim() || '';
+      const cats = (card.dataset.category || '').split(/\s+/).filter(Boolean)
+        .map(c => CAT_LABELS[c] || c);
+      const detail = card.querySelector('.proj__detail');
+      const dl = detail?.querySelector('.proj__dl');
+      const tags = detail?.querySelector('.tags');
+      const repoLink = detail?.querySelector('a[href]');
+
+      if (pmKicker) pmKicker.textContent = cats.length ? `Project · ${cats.join(' / ')}` : 'Project';
+      if (pmTitle) pmTitle.textContent = title;
+      if (pmRole) pmRole.textContent = role;
+
+      pmBody.replaceChildren();
+      if (dl) pmBody.appendChild(dl.cloneNode(true));
+
+      pmFoot.replaceChildren();
+      if (tags) pmFoot.appendChild(tags.cloneNode(true));
+      if (repoLink) pmFoot.appendChild(repoLink.cloneNode(true));
+
+      projDlg.open(card);
+    }
+
+    cards.forEach(card => {
+      // Populate compact stack chip preview (first 3 + "+N")
+      const chipWrap = card.querySelector('.proj__chips');
+      const allTags = Array.from(card.querySelectorAll('.proj__detail .tags li'))
+        .map(li => li.textContent.trim())
+        .filter(Boolean);
+      if (chipWrap && allTags.length) {
+        chipWrap.replaceChildren();
+        const visible = allTags.slice(0, 3);
+        visible.forEach(t => {
+          const span = document.createElement('span');
+          span.className = 'proj__chip';
+          span.textContent = t;
+          chipWrap.appendChild(span);
+        });
+        if (allTags.length > 3) {
+          const more = document.createElement('span');
+          more.className = 'proj__chip proj__chip--more';
+          more.textContent = `+${allTags.length - 3}`;
+          chipWrap.appendChild(more);
+        }
+      }
+
+      card.addEventListener('click', () => openProject(card));
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openProject(card);
+        }
+      });
+    });
+
+    if (projDlg) {
+      projDlg.el.addEventListener('click', e => {
+        if (e.target === projDlg.el) projDlg.close(true);
+      });
+    }
+  })();
 
   // Profile card interactions
   if (holoDlg) {
@@ -1554,7 +1544,6 @@
         e.preventDefault();
         const name = document.getElementById('contactName')?.value.trim();
         const email = document.getElementById('contactEmail')?.value.trim();
-        const service = document.getElementById('contactService')?.value || 'Inquiry';
         const message = document.getElementById('contactMessage')?.value.trim();
 
         if (!name || !email || !message) {
@@ -1567,8 +1556,8 @@
         }
         if (status) { status.textContent = 'Opening your email client...'; status.className = 'form-status success'; }
 
-        const subject = encodeURIComponent(`Project Inquiry (${service}) from ${name}`);
-        const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nFocus: ${service}\n\nMessage:\n${message}`);
+        const subject = encodeURIComponent(`Project Inquiry from ${name}`);
+        const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
         form.reset();
         setTimeout(() => {
           window.location.href = `mailto:yuvanharshaj@gmail.com?subject=${subject}&body=${body}`;
@@ -1589,6 +1578,7 @@
 
   window.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
+    if (projDlg && projDlg.el.classList.contains('active')) projDlg.close(true);
     if (modalDlg && modalDlg.el.classList.contains('active')) modalDlg.close(true);
     if (navmDlg && navmDlg.el.classList.contains('active')) navmDlg.close(true);
     if (holoDlg && holoDlg.el.classList.contains('active')) holoDlg.close(true);
