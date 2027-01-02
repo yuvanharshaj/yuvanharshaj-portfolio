@@ -1193,7 +1193,6 @@ canvas {
   overflow: hidden;
   background: #0D0B0A;
   perspective: 900px;
-  transform-style: preserve-3d;
 }
 
 .room {
@@ -1240,11 +1239,11 @@ canvas {
 
 .doorway:hover .door,
 .doorway:focus-visible .door {
-  transform: rotateY(-18deg);
+  transform: rotateY(18deg);
 }
 
 .unit.opened .door {
-  transform: rotateY(-74deg);
+  transform: rotateY(74deg);
 }
 
 .unit.entering .doorway,
