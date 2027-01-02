@@ -520,11 +520,11 @@
       kicker: 'Room 01 · Backend',
       title: 'Backend',
       desc: 'Multi-tenant billing services and authenticated REST APIs built with Node.js, Express, and PostgreSQL.',
-      bg: '#22304a',
+      bg: '#262B31',
       fg: '#F4F1EC',
-      muted: '#C9D3E4',
-      line: 'rgba(244, 241, 236, 0.22)',
-      card: 'rgba(8, 13, 24, 0.3)',
+      muted: '#C8CFD6',
+      line: 'rgba(244, 241, 236, 0.2)',
+      card: 'rgba(10, 12, 15, 0.3)',
       projects: [
         {
           title: 'Usage Metering & Billing Engine',
@@ -548,11 +548,11 @@
       kicker: 'Room 02 · AI',
       title: 'AI',
       desc: 'Responsible data collection for RAG pipelines and semantic image matching.',
-      bg: '#4a3540',
+      bg: '#4B352D',
       fg: '#F4F1EC',
-      muted: '#E0CFD8',
-      line: 'rgba(244, 241, 236, 0.22)',
-      card: 'rgba(20, 10, 15, 0.3)',
+      muted: '#DFCFC6',
+      line: 'rgba(244, 241, 236, 0.2)',
+      card: 'rgba(22, 13, 10, 0.3)',
       projects: [
         {
           title: 'Compliant Web Scraper (RAG data)',
@@ -576,11 +576,11 @@
       kicker: 'Room 03 · Databases',
       title: 'Databases',
       desc: 'Relational schema design and billing data review with PostgreSQL and Prisma.',
-      bg: '#46513e',
+      bg: '#36443B',
       fg: '#F4F1EC',
-      muted: '#D6DEC8',
-      line: 'rgba(244, 241, 236, 0.24)',
-      card: 'rgba(18, 24, 14, 0.3)',
+      muted: '#CAD6CE',
+      line: 'rgba(244, 241, 236, 0.22)',
+      card: 'rgba(12, 18, 14, 0.3)',
       projects: [
         {
           title: 'Usage Metering & Billing Engine',
@@ -596,11 +596,11 @@
       kicker: 'Room 04 · Web & Vision',
       title: 'Web & Vision',
       desc: 'Python desktop price comparison and real-time OpenCV webcam color identification.',
-      bg: '#8a4421',
+      bg: '#6E4836',
       fg: '#F4F1EC',
-      muted: '#F3D8C8',
-      line: 'rgba(244, 241, 236, 0.24)',
-      card: 'rgba(38, 14, 4, 0.28)',
+      muted: '#E4D1C5',
+      line: 'rgba(244, 241, 236, 0.22)',
+      card: 'rgba(30, 16, 10, 0.28)',
       projects: [
         {
           title: 'Realtime Price Comparison',
