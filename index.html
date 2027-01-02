@@ -51,8 +51,7 @@
           <span class="nav__glide" id="navGlide" aria-hidden="true"></span>
           <ul class="nav" role="list">
             <li><button type="button" class="active" data-go="home" aria-current="location">Intro</button></li>
-            <li><button type="button" data-go="projects">Projects</button></li>
-            <li><button type="button" data-go="works">Rooms</button></li>
+            <li><button type="button" data-go="works">Projects</button></li>
             <li><button type="button" data-go="about">Experience</button></li>
             <li><button type="button" data-go="skills">Skills</button></li>
             <li><button type="button" data-go="certifications">Certifications</button></li>
@@ -105,7 +104,7 @@
           </p>
 
           <div class="ctas">
-            <a href="#projects" class="btn btn--primary magnetic" id="magneticCta" data-go="projects">
+            <a href="#works" class="btn btn--primary magnetic" id="magneticCta" data-go="works">
               <span class="magnetic__inner">View Projects <span aria-hidden="true">↓</span></span>
             </a>
             <button type="button" class="btn btn--outline" data-contact>
@@ -138,266 +137,14 @@
       </div>
     </section>
 
-    <!-- ================= 2. PROJECTS (#projects) ================= -->
-    <section class="section" id="projects" aria-labelledby="projectsTitle">
-      <div class="shell">
-        <div class="section__head">
-          <p class="eyebrow">01 · Selected Work</p>
-          <h2 class="section__title" id="projectsTitle">Projects</h2>
-          <p class="section__lead">
-            Verified against my resume and public GitHub repositories. Problem, what I built, stack, and source link.
-          </p>
-
-          <div class="filter-bar" id="filterBar" role="group" aria-label="Filter projects by area">
-            <span class="filter-glide" id="filterGlide" aria-hidden="true"></span>
-            <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
-            <button type="button" class="filter-btn" data-filter="backend" aria-pressed="false">Backend</button>
-            <button type="button" class="filter-btn" data-filter="ai" aria-pressed="false">AI &amp; Data</button>
-            <button type="button" class="filter-btn" data-filter="cloud" aria-pressed="false">Databases</button>
-            <button type="button" class="filter-btn" data-filter="tools" aria-pressed="false">Web &amp; Vision</button>
-          </div>
-        </div>
-
-        <div class="proj-list" id="projectList">
-          <article class="proj" data-category="backend cloud" tabindex="0" role="button" aria-haspopup="dialog"
-            aria-label="View details for Usage Metering & Billing Engine">
-            <div class="proj__head">
-              <h3 class="proj__title">Usage Metering &amp; Billing Engine</h3>
-              <span class="proj__expand" aria-hidden="true">↗</span>
-            </div>
-            <p class="proj__role">FlyRank Backend Capstone · 4 critical schema issues caught</p>
-            <p class="proj__excerpt">Multi-tenant billing API built with Node.js, Express, Prisma, PostgreSQL, and
-              Stripe test mode, including a pre-deployment schema review and fix roadmap.</p>
-            <div class="proj__chips" aria-hidden="true"></div>
-            <div class="proj__detail" hidden>
-              <dl class="proj__dl">
-                <div>
-                  <dt>Problem</dt>
-                  <dd>Multi-tenant SaaS backends need to record billable usage, enforce plan quotas, compute costs, and
-                    sync Stripe subscription states.</dd>
-                </div>
-                <div>
-                  <dt>What I built</dt>
-                  <dd>Designed and built the billing API with Node.js, Express, Prisma, PostgreSQL, and Stripe test
-                    mode. Ran a schema review before deployment that identified 4 critical issues — missing idempotency
-                    keys, unverified Stripe webhook signatures, Float-based money storage, and incorrect webhook
-                    event-type handling — and produced a staged fix roadmap with README documentation.</dd>
-                </div>
-              </dl>
-              <ul class="tags" role="list">
-                <li>Node.js</li>
-                <li>Express</li>
-                <li>Prisma</li>
-                <li>PostgreSQL</li>
-                <li>Stripe</li>
-                <li>Zod</li>
-              </ul>
-              <a href="https://github.com/yuvanharshaj/flyrank-capstone-metering-billing" target="_blank"
-                rel="noopener noreferrer" class="btn btn--outline">
-                GitHub Repo <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </article>
-
-          <article class="proj" data-category="ai" tabindex="0" role="button" aria-haspopup="dialog"
-            aria-label="View details for Compliant Web Scraper">
-            <div class="proj__head">
-              <h3 class="proj__title">Compliant Web Scraper</h3>
-              <span class="proj__expand" aria-hidden="true">↗</span>
-            </div>
-            <p class="proj__role">FlyRank Week 5 · Up to 50 pages per run</p>
-            <p class="proj__excerpt">Modular Node.js scraper that checks robots.txt, enforces request delays, retries
-              failures, and outputs clean JSON for a downstream RAG pipeline.</p>
-            <div class="proj__chips" aria-hidden="true"></div>
-            <div class="proj__detail" hidden>
-              <dl class="proj__dl">
-                <div>
-                  <dt>Problem</dt>
-                  <dd>RAG pipelines need clean, structured catalogue data collected responsibly while respecting site
-                    rules.</dd>
-                </div>
-                <div>
-                  <dt>What I built</dt>
-                  <dd>Built a modular Node.js scraper for books.toscrape.com that verifies robots.txt before fetching,
-                    enforces configurable request delays, retries failed requests, follows pagination, and separates raw
-                    HTML from cleaned JSON consumed by a Week 6 RAG pipeline.</dd>
-                </div>
-              </dl>
-              <ul class="tags" role="list">
-                <li>Node.js</li>
-                <li>Axios</li>
-                <li>Cheerio</li>
-                <li>robots-parser</li>
-                <li>dotenv</li>
-                <li>Winston</li>
-              </ul>
-              <a href="https://github.com/yuvanharshaj/FlyRank-Week5-Polite-Scraper" target="_blank"
-                rel="noopener noreferrer" class="btn btn--outline">
-                GitHub Repo <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </article>
-
-          <article class="proj" data-category="backend" tabindex="0" role="button" aria-haspopup="dialog"
-            aria-label="View details for Task Management REST API">
-            <div class="proj__head">
-              <h3 class="proj__title">Task Management REST API</h3>
-              <span class="proj__expand" aria-hidden="true">↗</span>
-            </div>
-            <p class="proj__role">Backend REST API · JWT CRUD + Swagger UI</p>
-            <p class="proj__excerpt">Authenticated CRUD REST API with Node.js, Express, PostgreSQL in Docker, Supabase
-              Auth, JWT Bearer protection, and interactive Swagger docs.</p>
-            <div class="proj__chips" aria-hidden="true"></div>
-            <div class="proj__detail" hidden>
-              <dl class="proj__dl">
-                <div>
-                  <dt>Problem</dt>
-                  <dd>Task management apps need authenticated user-scoped CRUD endpoints and clear API documentation.
-                  </dd>
-                </div>
-                <div>
-                  <dt>What I built</dt>
-                  <dd>Built a REST API using Node.js, Express, PostgreSQL (Docker), and Supabase Auth with
-                    sign-up/login, JWT Bearer authorization, protected CRUD routes, and Swagger UI documentation.</dd>
-                </div>
-              </dl>
-              <ul class="tags" role="list">
-                <li>Node.js</li>
-                <li>Express</li>
-                <li>PostgreSQL</li>
-                <li>Supabase Auth</li>
-                <li>Swagger UI</li>
-                <li>Docker</li>
-              </ul>
-              <a href="https://github.com/yuvanharshaj/todo-api" target="_blank" rel="noopener noreferrer"
-                class="btn btn--outline">
-                GitHub Repo <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </article>
-
-          <article class="proj" data-category="ai" tabindex="0" role="button" aria-haspopup="dialog"
-            aria-label="View details for Image Relevance AI System">
-            <div class="proj__head">
-              <h3 class="proj__title">Image Relevance AI System</h3>
-              <span class="proj__expand" aria-hidden="true">↗</span>
-            </div>
-            <p class="proj__role">FlyRank Capstone · Semantic matching + mismatch guard</p>
-            <p class="proj__excerpt">JavaScript backend using Ollama's llava vision model, pgvector embeddings, Bull
-              queue jobs on Redis, and a review API for blog image pairings.</p>
-            <div class="proj__chips" aria-hidden="true"></div>
-            <div class="proj__detail" hidden>
-              <dl class="proj__dl">
-                <div>
-                  <dt>Problem</dt>
-                  <dd>Pairing images to blog posts by filename causes mismatched visuals.</dd>
-                </div>
-                <div>
-                  <dt>What I built</dt>
-                  <dd>Built a JavaScript backend using Ollama's llava vision model with Zod schema validation,
-                    nomic-embed-text embeddings in PostgreSQL via pgvector, Bull queue jobs (Redis), a mismatch guard,
-                    and a review API to approve or reject pairings.</dd>
-                </div>
-              </dl>
-              <ul class="tags" role="list">
-                <li>JavaScript</li>
-                <li>Express</li>
-                <li>PostgreSQL</li>
-                <li>pgvector</li>
-                <li>Bull / Redis</li>
-                <li>Ollama</li>
-                <li>Zod</li>
-                <li>Docker</li>
-              </ul>
-              <a href="https://github.com/yuvanharshaj/flyrank-capstone-imagerelevance" target="_blank"
-                rel="noopener noreferrer" class="btn btn--outline">
-                GitHub Repo <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </article>
-
-          <article class="proj" data-category="tools" tabindex="0" role="button" aria-haspopup="dialog"
-            aria-label="View details for Realtime Price Comparison">
-            <div class="proj__head">
-              <h3 class="proj__title">Realtime Price Comparison</h3>
-              <span class="proj__expand" aria-hidden="true">↗</span>
-            </div>
-            <p class="proj__role">Python Desktop App · Amazon vs Flipkart</p>
-            <p class="proj__excerpt">Desktop tool using headless Selenium and a dark Tkinter UI to fetch live retail
-              prices, highlight the best deal, and export to CSV.</p>
-            <div class="proj__chips" aria-hidden="true"></div>
-            <div class="proj__detail" hidden>
-              <dl class="proj__dl">
-                <div>
-                  <dt>Problem</dt>
-                  <dd>Checking product prices separately on multiple retail sites takes manual effort.</dd>
-                </div>
-                <div>
-                  <dt>What I built</dt>
-                  <dd>Built a Python desktop app using headless Selenium and a dark-themed Tkinter UI to fetch live
-                    prices from Amazon and Flipkart, highlight the best deal, and export results to CSV.</dd>
-                </div>
-              </dl>
-              <ul class="tags" role="list">
-                <li>Python</li>
-                <li>Selenium</li>
-                <li>Tkinter</li>
-                <li>CSV</li>
-              </ul>
-              <a href="https://github.com/yuvanharshaj/realtime-price-comparison" target="_blank"
-                rel="noopener noreferrer" class="btn btn--outline">
-                GitHub Repo <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </article>
-
-          <article class="proj" data-category="tools" tabindex="0" role="button" aria-haspopup="dialog"
-            aria-label="View details for Realtime Color Identifier">
-            <div class="proj__head">
-              <h3 class="proj__title">Realtime Color Identifier</h3>
-              <span class="proj__expand" aria-hidden="true">↗</span>
-            </div>
-            <p class="proj__role">Computer Vision · LAB + ΔE2000 matching</p>
-            <p class="proj__excerpt">OpenCV webcam tool that samples a live region, matches in LAB space with ΔE2000
-              against 138 colors, and displays the closest name and RGB.</p>
-            <div class="proj__chips" aria-hidden="true"></div>
-            <div class="proj__detail" hidden>
-              <dl class="proj__dl">
-                <div>
-                  <dt>Problem</dt>
-                  <dd>Raw RGB matching often disagrees with human color perception.</dd>
-                </div>
-                <div>
-                  <dt>What I built</dt>
-                  <dd>Built an OpenCV webcam tool in Python that samples a live region, matches in LAB space with the
-                    ΔE2000 (CIEDE2000) formula against a 138-color dataset, and displays the closest name and RGB
-                    values.</dd>
-                </div>
-              </dl>
-              <ul class="tags" role="list">
-                <li>Python</li>
-                <li>OpenCV</li>
-                <li>LAB Color Space</li>
-                <li>ΔE2000</li>
-              </ul>
-              <a href="https://github.com/yuvanharshaj/Realtime-Color-Identifier" target="_blank"
-                rel="noopener noreferrer" class="btn btn--outline">
-                GitHub Repo <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 3. DOORS (#works) ================= -->
+    <!-- ================= 2. PROJECTS DOORS (#works) ================= -->
     <section class="doors" id="works" aria-labelledby="doorsTitle">
       <div class="shell doors__wrap">
         <div class="section__head section__head--center">
-          <p class="eyebrow">02 · Explore by Room</p>
+          <p class="eyebrow">01 · Projects</p>
           <h2 class="section__title" id="doorsTitle">Step behind a door</h2>
           <p class="section__lead">
-            Step through a door to enter that room and explore its projects.
+            Step through a door to enter that room and explore its projects one by one.
           </p>
         </div>
 
@@ -502,7 +249,7 @@
       <div class="shell story__grid">
         <div class="story__clock">
           <canvas class="story__bg" id="storyCanvas" aria-hidden="true"></canvas>
-          <p class="eyebrow">03 · Experience &amp; Education</p>
+          <p class="eyebrow">02 · Experience &amp; Education</p>
           <h2 class="story__h" id="storyTitle">Timeline</h2>
 
           <div class="story__yr-row">
@@ -600,7 +347,7 @@
     <section class="section" id="skills" aria-labelledby="skillsTitle">
       <div class="shell">
         <div class="section__head">
-          <p class="eyebrow">04 · Skills</p>
+          <p class="eyebrow">03 · Skills</p>
           <h2 class="section__title" id="skillsTitle">Technologies</h2>
         </div>
 
@@ -664,7 +411,7 @@
     <section class="section" id="certifications" aria-labelledby="certificationsTitle">
       <div class="shell">
         <div class="section__head">
-          <p class="eyebrow">05 · Credentials</p>
+          <p class="eyebrow">04 · Credentials</p>
           <h2 class="section__title" id="certificationsTitle">Certifications</h2>
         </div>
 
@@ -776,8 +523,7 @@
           <h3>Navigate</h3>
           <ul role="list">
             <li><button type="button" data-go="home">Intro</button></li>
-            <li><button type="button" data-go="projects">Projects</button></li>
-            <li><button type="button" data-go="works">Rooms</button></li>
+            <li><button type="button" data-go="works">Projects</button></li>
             <li><button type="button" data-go="about">Experience</button></li>
             <li><button type="button" data-go="skills">Skills</button></li>
             <li><button type="button" data-go="certifications">Certifications</button></li>
@@ -852,25 +598,6 @@
     <button type="button" class="holo__close" id="holoClose" aria-label="Close profile card">Close [Esc]</button>
   </div>
 
-  <!-- ================= PROJECT DETAIL MODAL (#projModal) ================= -->
-  <div class="modal" id="projModal" role="dialog" aria-modal="true" aria-labelledby="projModalTitle"
-    data-lenis-prevent hidden>
-    <div class="modal__panel modal__panel--proj" data-lenis-prevent>
-      <button type="button" class="modal__close" id="projModalClose" aria-label="Close project details">
-        <span aria-hidden="true">✕</span>
-      </button>
-
-      <div class="pm-head">
-        <p class="eyebrow" id="projModalKicker">Project</p>
-        <h2 class="pm-title" id="projModalTitle"></h2>
-        <p class="pm-role" id="projModalRole"></p>
-      </div>
-
-      <div class="pm-body" id="projModalBody"></div>
-      <div class="pm-foot" id="projModalFoot"></div>
-    </div>
-  </div>
-
   <!-- ================= CONTACT MODAL (#modal) ================= -->
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-lenis-prevent hidden>
     <div class="modal__panel" data-lenis-prevent>
@@ -917,8 +644,7 @@
 
     <nav class="navm__nav" aria-label="Mobile navigation">
       <button type="button" data-go="home">Intro</button>
-      <button type="button" data-go="projects">Projects</button>
-      <button type="button" data-go="works">Rooms</button>
+      <button type="button" data-go="works">Projects</button>
       <button type="button" data-go="about">Experience</button>
       <button type="button" data-go="skills">Skills</button>
       <button type="button" data-go="certifications">Certifications</button>

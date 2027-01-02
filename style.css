@@ -2478,6 +2478,13 @@ canvas {
   color: var(--room-fg, #F4F1EC);
 }
 
+.room-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
 .room-card__link {
   display: inline-flex;
   align-items: center;
@@ -2490,7 +2497,19 @@ canvas {
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.18s ease, border-color 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.room-card__link--primary {
+  background: #FAF8F5;
+  color: #181615;
+  border-color: #FAF8F5;
+}
+
+.room-card__link--primary:hover {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  transform: translateY(-1px);
 }
 
 .room-card__link:hover {

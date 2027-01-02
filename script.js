@@ -748,13 +748,25 @@
         foot.appendChild(ul);
 
         if (p.repo) {
-          const a = document.createElement('a');
-          a.className = 'room-card__link';
-          a.href = p.repo;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          a.textContent = 'GitHub Repo ↗';
-          foot.appendChild(a);
+          const actions = document.createElement('div');
+          actions.className = 'room-card__actions';
+
+          const gh = document.createElement('a');
+          gh.className = 'room-card__link';
+          gh.href = p.repo;
+          gh.target = '_blank';
+          gh.rel = 'noopener noreferrer';
+          gh.textContent = 'GitHub Repo ↗';
+
+          const src = document.createElement('a');
+          src.className = 'room-card__link room-card__link--primary';
+          src.href = p.repo;
+          src.target = '_blank';
+          src.rel = 'noopener noreferrer';
+          src.textContent = 'Source Code ↗';
+
+          actions.append(gh, src);
+          foot.appendChild(actions);
         }
 
         info.append(meta, h3, role, foot);
@@ -1691,7 +1703,7 @@
     const mainNav = document.getElementById('mainNav');
     const navGlide = document.getElementById('navGlide');
     const navBtns = document.querySelectorAll('.nav [data-go], .navm__nav [data-go]');
-    const sections = ['home', 'projects', 'works', 'about', 'skills', 'certifications', 'contact']
+    const sections = ['home', 'works', 'about', 'skills', 'certifications', 'contact']
       .map(id => document.getElementById(id))
       .filter(Boolean);
     if (!sections.length) return;
